@@ -139,7 +139,6 @@ export default function WorksPage() {
         {/* Editorial header */}
         <Rise>
           <div className="flex items-center gap-3 mb-6">
-            <span className="w-10 h-[1px] bg-[var(--gold)]" />
             <span className="overline">The Portfolio · Our Works</span>
           </div>
         </Rise>
