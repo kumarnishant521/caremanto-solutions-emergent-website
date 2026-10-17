@@ -1,0 +1,27 @@
+{
+  "summary": "Verified Twilio WhatsApp integration in config-gated/inert mode (no creds). Backend: 5/5 pytest tests pass — /api/leads returns 200 with CS-YYYYMMDD-XXXXXX uid, /api/admin/integrations/twilio returns {configured:false, from:whatsapp:+14155238886, studio_to:whatsapp:+919595944417} with admin auth and 401 unauthenticated. Frontend: consultation modal submits successfully (ref CS-20261017-0933E7), admin Leads slide-over shows status pill with data-testid='twilio-status-pill' reading 'WhatsApp · Setup needed', and the new test lead appears in the table. notify_new_lead is correctly inert — no WhatsApp/Twilio errors in backend logs for the current run (older ACdummy... errors in log are from a prior iteration when stale dummy creds were present; now cleared).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_twilio_integration.py",
+    "/app/test_reports/pytest/twilio_results.xml"
+  ],
+  "action_items": [
+    "Optional cleanup: delete the TEST_UI_Playwright lead and other TEST_* leads from the admin leads list (left behind by this run and prior iterations).",
+    "Note: historical whatsapp errors in /var/log/supervisor/backend.err.log reference stale ACdummy... creds from a previous iteration — these are not from the current (empty) config. Safe to ignore; log will roll."
+  ],
+  "critical_code_review_comments": [
+    "whatsapp_notify._get_client() memoises a Client built at module-load time if ever constructed; since current code only calls _get_client() inside _send(), the inert path never touches it — good.",
+    "server.py create_lead stores 'whatsapp' field only when configured. Pydantic Lead response_model should include an optional 'whatsapp' field (or exclude_unset) if present; currently the field is just carried through dict so this is fine for now.",
+    "AdminLeads.jsx silently swallows the /admin/integrations/twilio error (catch(()=>{})); if the endpoint ever 500s the pill just hides. Minor — acceptable for inert gating."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_twilio_integration.py (new)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@caremanto.com / Caremanto@2026 (from /app/backend/.env)",
+  "seed_data_creation": "One lead created via UI (TEST_UI_Playwright, CS-20261017-0933E7). Backend pytest create+delete cycle self-cleans.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Twilio feature verified only in inert path (empty TWILIO_ACCOUNT_SID/TOKEN). When user adds real creds, add tests for: (1) /api/admin/integrations/twilio returns configured:true, (2) lead doc gets 'whatsapp' field with queued:<sid> or failed:<reason>, (3) UI pill switches to 'WhatsApp · Active' with gold border. Do NOT attempt real sends without sandbox opt-in or production sender."
+}

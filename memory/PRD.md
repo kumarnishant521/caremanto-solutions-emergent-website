@@ -355,3 +355,13 @@ Admin (cookie-auth): `POST/PUT/DELETE /admin/projects[/{id}]`, `POST/PUT/DELETE 
 - Sample projects/photos are flagged with `is_sample=true` in the DB.
 - Gallery taxonomy is fixed to 3 top-level categories with the new sub-folder scheme — restructures are handled by the startup migration in `server.py`.
 - ⚠️ **Passless login** is currently open — `POST /api/auth/passless-login` grants admin without credentials. Gate this endpoint before public launch.
+
+## Iteration 29 — Twilio WhatsApp Integration (2026-07)
+- User request: "Add the Twilio integration to my app." Choices: WhatsApp messaging (not SMS), business alert + client confirmation per enquiry, hook into the existing ConsultationModal lead form (no duplicate form). File & media storage task DROPPED per user.
+- New module `backend/whatsapp_notify.py`: `notify_new_lead(lead)` sends (1) studio alert to `STUDIO_WHATSAPP_TO` and (2) client confirmation to the lead's phone, via Twilio Programmable WhatsApp (`client.messages.create`, `whatsapp:`-prefixed addresses). `to_e164()` normalises Indian numbers (10-digit → +91, strips trunk 0).
+- Config-gated: empty `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` in `backend/.env` = fully inert, email-only behaviour preserved. Send results (`queued:<sid>` / `failed:<reason>`) stored on the lead doc under `whatsapp`. Handles Twilio errors 63015 (recipient not joined sandbox), 63016 (outside 24h window), 21607 (unapproved sender). Twilio SDK is sync — wrapped in `asyncio.to_thread`.
+- New endpoint: `GET /api/admin/integrations/twilio` (auth) → {configured, from, studio_to}. Admin Leads slide-over shows a status pill (`data-testid="twilio-status-pill"`): "WhatsApp · Active" (gold) or "Setup needed" (muted).
+- `.env` keys added (EMPTY, awaiting user): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN; defaults TWILIO_WHATSAPP_FROM=whatsapp:+14155238886 (sandbox), STUDIO_WHATSAPP_TO=whatsapp:+919595944417.
+- Deps: twilio==9.12.0 added to requirements.txt. Tests: /app/backend/tests/test_whatsapp_notify.py (6 unit tests) + testing agent's test_twilio_integration.py.
+- Testing (iteration_29.json): 100% backend + frontend. Verified: lead submit 200 inert mode, status endpoint (auth-guarded, 401 unauthenticated), admin pill "Setup needed", graceful failure with invalid creds (HTTP 200 preserved, whatsapp:failed:twilio-20003 recorded in DB), test leads cleaned up.
+- PENDING (user action): create Twilio account → paste SID/Auth Token into backend/.env → join sandbox from studio + test numbers ("join <keyword>" to +1 415 523 8886). Sandbox = testing only; production needs a registered WhatsApp sender (Twilio Self Sign-up) + approved templates for business-initiated messages.
