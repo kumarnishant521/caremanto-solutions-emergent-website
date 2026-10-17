@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field, EmailStr
 import tempfile
 
 from emergent_storage import init_storage, put_object_from_file, get_object_stream, APP_NAME as STORAGE_APP
+from whatsapp_notify import notify_new_lead, twilio_configured, TWILIO_WHATSAPP_FROM, STUDIO_WHATSAPP_TO
 from security import sanitize_text, sanitize_short, SECURITY_HEADERS, CSP_REPORT_ONLY
 from media_transcoder import (
     is_transcodable_image,
@@ -340,12 +341,29 @@ async def create_lead(body: LeadIn):
         )
     except Exception as e:
         logger.error(f"lead email failure: {e}")
+    # fire-and-forget WhatsApp — studio alert + client confirmation.
+    # Inert (email-only behaviour) until Twilio credentials are set in .env.
+    try:
+        wa = await notify_new_lead(doc)
+        if wa.get("configured"):
+            await db.leads.update_one({"id": doc["id"]}, {"$set": {"whatsapp": wa}})
+    except Exception as e:
+        logger.error(f"lead whatsapp failure: {e}")
     return doc
 
 @api.get("/admin/leads", response_model=List[Lead])
 async def list_leads(_admin=Depends(get_current_admin)):
     docs = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return docs
+
+@api.get("/admin/integrations/twilio")
+async def twilio_status(_admin=Depends(get_current_admin)):
+    """Lets the admin UI show whether WhatsApp notifications are live."""
+    return {
+        "configured": twilio_configured(),
+        "from": TWILIO_WHATSAPP_FROM,
+        "studio_to": STUDIO_WHATSAPP_TO,
+    }
 
 @api.patch("/admin/leads/{lid}")
 async def update_lead(lid: str, status: str, _admin=Depends(get_current_admin)):

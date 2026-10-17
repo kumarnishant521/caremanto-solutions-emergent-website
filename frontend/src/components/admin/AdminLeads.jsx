@@ -9,6 +9,11 @@ export default function AdminLeads() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [waStatus, setWaStatus] = useState(null);
+
+  useEffect(() => {
+    api.get("/admin/integrations/twilio").then((r) => setWaStatus(r.data)).catch(() => {});
+  }, []);
 
   const load = () => {
     setLoading(true);
@@ -41,6 +46,21 @@ export default function AdminLeads() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="font-serif text-[32px]">Leads <span className="text-[var(--muted)] text-[16px]">({leads.length})</span></h2>
         <div className="flex items-center gap-2">
+          {waStatus && (
+            <span
+              data-testid="twilio-status-pill"
+              title={waStatus.configured
+                ? `WhatsApp alerts → ${waStatus.studio_to} (from ${waStatus.from})`
+                : "Add TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN to backend .env to enable WhatsApp alerts"}
+              className={`overline text-[10px] px-3 py-1.5 border ${
+                waStatus.configured
+                  ? "border-[var(--gold)] text-[var(--gold)]"
+                  : "border-white/20 text-[var(--muted)]"
+              }`}
+            >
+              WhatsApp · {waStatus.configured ? "Active" : "Setup needed"}
+            </span>
+          )}
           <label className="overline text-[10px] text-[var(--muted)]">Filter</label>
           <select className="admin-input w-[160px]" value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value)}>
             <option value="all">All</option>
