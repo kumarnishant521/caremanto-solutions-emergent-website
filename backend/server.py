@@ -31,6 +31,10 @@ from media_transcoder import (
     negotiate_image_format,
     maybe_transcoded_bytes,
     resolve_width,
+    cached_bytes,
+    write_cache,
+    transcode_image_bytes,
+    _MIME_FOR,
     transcode_video_h265_async,
     ffmpeg_available,
     MEDIA_CACHE_DIR,
@@ -1283,6 +1287,7 @@ async def upload_image_alias(file: UploadFile = File(...), _admin=Depends(get_cu
 # Serves objects stored in Emergent Object Storage back to the browser.
 # Uses HTTP streaming so large videos (multi-GB) play with zero server-side
 # buffering.
+_IMG_FETCH_SEM = asyncio.Semaphore(6)
 @api.get("/files/{path:path}")
 async def get_file(path: str, request: Request):
     """
@@ -1297,32 +1302,76 @@ async def get_file(path: str, request: Request):
     Falls back to the untouched raw stream if transcoding fails for any
     reason — never leaves the client without a byte.
     """
+    accept = request.headers.get("accept") or ""
+    long_cache = "public, max-age=31536000, immutable"
+    width = resolve_width(request.query_params.get("w"))
+    target = negotiate_image_format(accept)
+
+    # --- 0) derivative cache-first — zero upstream traffic -----------------
+    # Pre-warmed images (and anything served before) return straight from
+    # disk. This is what keeps a 100-photo folder page fast.
+    if target:
+        cached = await asyncio.to_thread(cached_bytes, path, target, width)
+        if cached is not None:
+            return Response(
+                content=cached,
+                media_type=_MIME_FOR[target],
+                headers={
+                    "Cache-Control": long_cache,
+                    "Vary": "Accept",
+                    "X-Caremanto-Transcoded": target,
+                },
+            )
+        # A smaller width can be derived from the cached full-size
+        # derivative — no 15-20 MB upstream fetch just for a thumbnail.
+        if width:
+            base = await asyncio.to_thread(cached_bytes, path, target, None)
+            if base is not None:
+                try:
+                    data, mime = await asyncio.to_thread(
+                        transcode_image_bytes, base, target, width
+                    )
+                except Exception:
+                    data, mime = None, None
+                if data:
+                    await asyncio.to_thread(write_cache, path, target, data, width)
+                    return Response(
+                        content=data,
+                        media_type=mime,
+                        headers={
+                            "Cache-Control": long_cache,
+                            "Vary": "Accept",
+                            "X-Caremanto-Transcoded": target,
+                        },
+                    )
+
+    # --- cold path: fetch the original from object storage -----------------
     try:
         upstream, content_type = await get_object_stream(path)
     except Exception as e:
-        logger.warning(f"Object fetch failed for {path}: {e}")
+        # repr keeps the real httpx status ("Upstream returned 404 after
+        # retries" vs "…503…") — vital for telling dead objects apart from
+        # transient upstream chokes.
+        logger.warning(f"Object fetch failed for {path}: {e!r}")
         raise HTTPException(404, "File not found")
-
-    accept = request.headers.get("accept") or ""
-    long_cache = "public, max-age=31536000, immutable"
 
     # --- 1) transcodable image branch -------------------------------------
     if is_transcodable_image(content_type) and negotiate_image_format(accept):
         try:
-            # Buffer the whole file to memory — safe for the ≤ few-MB photos
-            # served here. Videos hit the streaming branch below.
-            buf = bytearray()
-            async for chunk in upstream.aiter_bytes(chunk_size=64 * 1024):
-                buf.extend(chunk)
-            await upstream.aclose()
+            # Bound concurrent long-lived upstream streams — buffering a
+            # 15-20 MB source holds its connection open, and an unbounded
+            # burst is exactly what makes the object store 502.
+            async with _IMG_FETCH_SEM:
+                buf = bytearray()
+                async for chunk in upstream.aiter_bytes(chunk_size=64 * 1024):
+                    buf.extend(chunk)
+                await upstream.aclose()
             client = getattr(upstream, "_caremanto_client", None)
             if client is not None:
                 try: await client.aclose()
                 except Exception: pass
 
             raw = bytes(buf)
-            # Optional thumbnail width (?w=300) — snapped to the cache ladder.
-            width = resolve_width(request.query_params.get("w"))
             # Pillow encode is CPU-bound — run it off the event loop so a
             # burst of cold image requests can't stall the whole API.
             result = await asyncio.to_thread(

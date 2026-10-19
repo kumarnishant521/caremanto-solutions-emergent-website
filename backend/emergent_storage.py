@@ -106,9 +106,18 @@ async def put_object_from_file(path: str, file_path: Path, content_type: str) ->
     raise RuntimeError(f"Failed to upload to object storage after 3 attempts: {last_exc}")
 
 
+# Bound concurrent upstream connections — the object store starts returning
+# 502/503 (and even phantom 404s) when a browser page fans out 20-40
+# simultaneous streams. Six at a time keeps it healthy.
+_UPSTREAM_SEM = asyncio.Semaphore(6)
+
+
 async def get_object_stream(path: str) -> Tuple[httpx.Response, str]:
     """Streaming download — returns an open httpx response so the caller can
     async-iterate over chunks and forward them to the client.
+
+    Retries transient upstream failures (5xx — and 404, which this upstream
+    sometimes returns spuriously under load) with exponential backoff.
     NOTE: The returned response MUST be closed by the caller (await resp.aclose()).
     """
     key = await init_storage()
@@ -117,17 +126,32 @@ async def get_object_stream(path: str) -> Tuple[httpx.Response, str]:
 
     client = httpx.AsyncClient(timeout=httpx.Timeout(connect=30, read=60 * 30, write=30, pool=None))
     try:
-        for attempt in range(2):
-            req = client.build_request(
-                "GET",
-                f"{STORAGE_URL}/objects/{path}",
-                headers={"X-Storage-Key": key},
-            )
-            resp = await client.send(req, stream=True)
-            if resp.status_code == 403 and attempt == 0:
+        for attempt in range(4):
+            async with _UPSTREAM_SEM:
+                req = client.build_request(
+                    "GET",
+                    f"{STORAGE_URL}/objects/{path}",
+                    headers={"X-Storage-Key": key},
+                )
+                resp = await client.send(req, stream=True)
+            if resp.status_code == 403 and attempt < 3:
                 await resp.aclose()
                 key = await init_storage(force=True)
                 continue
+            if resp.status_code >= 500 or resp.status_code == 404:
+                status = resp.status_code
+                await resp.aclose()
+                if attempt < 3:
+                    backoff = min(4.0, 0.5 * (2 ** attempt))
+                    logger.info(f"Object GET {path} → upstream {status}; retry {attempt + 1}/3 in {backoff}s")
+                    await asyncio.sleep(backoff)
+                    continue
+                # Final attempt failed — raise with the REAL status so callers
+                # (and logs) can tell a true 404 apart from an upstream 5xx.
+                raise httpx.HTTPStatusError(
+                    f"Upstream returned {status} after retries",
+                    request=req, response=httpx.Response(status),
+                )
             resp.raise_for_status()
             content_type = resp.headers.get("Content-Type", "application/octet-stream")
             # Attach the client to the response object so caller can close both

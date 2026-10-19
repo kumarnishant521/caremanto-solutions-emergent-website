@@ -56,8 +56,10 @@ async def collect_paths(db) -> list:
 
 
 async def warm_one(path: str, sem: asyncio.Semaphore) -> str:
-    # Variants per image: full lightbox size (default) + 300px admin thumbs.
-    WIDTHS = [None, 300]
+    # Variants per image: every ladder width the frontend can request
+    # (admin thumbs 200/300/400, tiles 600/800, home/works 1200, lightbox
+    # 1600) plus the default full-size (None → 2560px) — in both formats.
+    WIDTHS = [None, 200, 300, 400, 600, 800, 1200, 1600]
     async with sem:
         missing = [
             (f, w) for w in WIDTHS for f in ("avif", "webp")
@@ -66,25 +68,32 @@ async def warm_one(path: str, sem: asyncio.Semaphore) -> str:
         if not missing:
             return "cached"
         try:
-            upstream, _ctype = await get_object_stream(path)
-            buf = bytearray()
-            async for chunk in upstream.aiter_bytes(256 * 1024):
-                buf.extend(chunk)
-            await upstream.aclose()
-            client = getattr(upstream, "_caremanto_client", None)
-            if client is not None:
-                try:
-                    await client.aclose()
-                except Exception:
-                    pass
-            raw = bytes(buf)
+            # Fast path: the full-size derivative is already cached and only
+            # smaller widths are missing — downscale from the 2560px cache
+            # entry instead of re-fetching the 15-20 MB original upstream.
+            base = cached_bytes(path, "avif", None)
+            if base is not None and all(w is not None for _f, w in missing):
+                raw = base
+            else:
+                upstream, _ctype = await get_object_stream(path)
+                buf = bytearray()
+                async for chunk in upstream.aiter_bytes(256 * 1024):
+                    buf.extend(chunk)
+                await upstream.aclose()
+                client = getattr(upstream, "_caremanto_client", None)
+                if client is not None:
+                    try:
+                        await client.aclose()
+                    except Exception:
+                        pass
+                raw = bytes(buf)
             for fmt, w in missing:
                 data, _mime = await asyncio.to_thread(transcode_image_bytes, raw, fmt, w)
                 write_cache(path, fmt, data, w)
-            log.info(f"warmed {path} ({len(raw) // 1024} KB source, {len(missing)} variants)")
+            log.info(f"warmed {path} ({len(missing)} variants)")
             return "warmed"
         except Exception as e:
-            log.error(f"FAILED {path}: {e}")
+            log.error(f"FAILED {path}: {e!r}")
             return "failed"
 
 
