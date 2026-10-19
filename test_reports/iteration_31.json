@@ -1,0 +1,35 @@
+{
+  "summary": "RETEST of iteration_30. All three CRITICAL regressions reported in iteration_30 are now FIXED. (1) /gallery?cat=COMMERCIAL → Office spaces folder: page 1 loaded 16/16 images (0 broken, 0 pending) within ~15s, page 2 loaded 16/16. No permanent beige skeletons. (2) Lightbox ArrowRight x4 renders real images each time (naturalWidth 1242-2560) — the solid-beige-rectangle bug is gone. (3) 30 parallel curls at distinct Office spaces /api/files URLs ?w=600 (with browser-like Accept: image/avif) → 30/30 HTTP 200, slowest 3.6s, zero 502/404. Previously same test produced ~60% 404 + ~20% 502. Regression: home Divisions covers render (green bedroom + hallway art), /works loads 6/6, /admin auto-login works, Folder Manager/Hero & Covers 33/33 thumbnails load, twilio-status-pill present reading 'WhatsApp · Setup needed'. x-caremanto-transcoded: avif header confirmed on /api/files responses (when Accept header requests avif). Two residual minor findings: (a) Cache-Control is 'no-store, no-cache, must-revalidate', NOT 'immutable' as the task description claimed — browsers will re-fetch on every navigation and lose the win of a warm server cache; (b) when a client omits Accept: image/avif/webp, backend returns the FULL original (26MB JPEG, content-type image/jpeg, no x-caremanto-transcoded header) and ignores ?w= entirely — fine for real browsers but bad for crawlers, OG scrapers, and any non-browser client.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/files/{path}", "issue": "Cache-Control response header is 'no-store, no-cache, must-revalidate' instead of 'public, max-age=31536000, immutable'. Content is hash-addressed and transcoded (effectively immutable) so immutable caching is safe and highly beneficial — current headers force the browser to re-request every image on every navigation, defeating the whole prewarm effort for repeat visits."},
+      {"endpoint": "GET /api/files/{path}?w=600 (no Accept: image/avif)", "issue": "When the client's Accept header does not advertise avif/webp (plain curl, OG scrapers, some CDN preview bots), the backend returns the full-size original (26MB jpeg) and the ?w= parameter is ignored — no transcoding and no resize. Consider falling back to JPEG transcode at the requested width when AVIF/WebP aren't accepted."},
+      {"endpoint": "Lightbox counter", "issue": "Lightbox still shows '05 / 15' instead of '05 / 108' — scoped to paginated page not whole folder. Carried over from iteration_30, UX nit."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_31.json"],
+  "action_items": [
+    "P2: Set Cache-Control: public, max-age=31536000, immutable on /api/files/{path} responses (both the derived/transcoded and the cold path). Hash-addressed URLs are safe for long cache lifetimes. Right now 'no-store' is actively defeating the prewarm investment on every repeat page view.",
+    "P3: Handle Accept header without avif/webp by resizing to JPEG at the requested ?w= width instead of streaming the 26MB original. Low priority (real browsers always send Accept: image/*).",
+    "P3: Fix lightbox counter to show total folder count (108) rather than paginated page count (15)."
+  ],
+  "critical_code_review_comments": [
+    "Fix stack from iteration_30 → iteration_31 is well-targeted: cache-first + derive-from-full in /api/files, _UPSTREAM_SEM(6) with retry+backoff, and _IMG_FETCH_SEM(6) in server all working as intended under 30-way concurrent load.",
+    "The repr()-wrapped upstream error log is a good improvement — previous blank 'Object fetch failed for ...: ' messages are gone.",
+    "Minor: Cache-Control header choice contradicts the premise of the fix (prewarm + disk cache). Changing to immutable will remove most repeat-visit load from the server entirely."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@caremanto.com / Caremanto@2026 (used via auto-passless-login on /admin/login, successful).",
+  "seed_data_creation": "None.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "iteration_30 regressions are closed. User's 'photos stuck on beige skeletons' complaint should now be resolved end-to-end. Only remaining items are the Cache-Control immutable header (claimed in task desc but not actually set), and two minor UX nits (lightbox count, non-browser Accept fallback). No further retest required for the media pipeline unless header fix is applied and needs verification.",
+  "rca of the issue": "Iteration_30 had three stacked failures: prewarm width mismatch, dead-object 404s, and no concurrency guard. Fix (a) cache-first + derive-from-cached-full in GET /api/files/{path} makes any requested width cheap once the 2560 derivative is on disk, so partial prewarm no longer matters. Fix (b) retries + repr() logs confirmed the 60-ish 'phantom' 404s were actually upstream overload under 107-way fan-out, not real missing objects — gentle sequential re-check now finds them. Fix (c) _UPSTREAM_SEM(6) + _IMG_FETCH_SEM(6) caps parallel upstream streams so bursts of 30 image requests complete in <4s with zero 502s. Verified by: 30/30 200s @ 3.6s slowest, folder page 16/16, lightbox arrow 1-4 renders real pixels. Residual Cache-Control misconfig is a cheap one-line fix in the FileResponse headers."
+}

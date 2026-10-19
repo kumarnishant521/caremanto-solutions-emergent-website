@@ -356,6 +356,29 @@ Admin (cookie-auth): `POST/PUT/DELETE /admin/projects[/{id}]`, `POST/PUT/DELETE 
 - Gallery taxonomy is fixed to 3 top-level categories with the new sub-folder scheme — restructures are handled by the startup migration in `server.py`.
 - ⚠️ **Passless login** is currently open — `POST /api/auth/passless-login` grants admin without credentials. Gate this endpoint before public launch.
 
+
+## Iteration 30–31 — Media Pipeline Overhaul + Stale-Content Fixes (2026-07)
+User bugs: (1) site glitches into an older version on network issues/refresh lag; (2) 105 newly uploaded COMMERCIAL photos stuck on skeletons in admin + site.
+
+Root causes found:
+- Media: 8–20MB camera originals served raw through the slow object-store proxy (6MB transcode cap skipped them); Pillow encodes ran ON the event loop; GZipMiddleware re-compressed multi-MB images on the loop; no concurrency control → upstream object store returned phantom 404s/502s under browser fan-out (20-40 parallel streams).
+- Stale content: no service worker ever existed, but legacy SWs from prior deployments on this domain could persist in the browser; site-settings localStorage cache had no expiry; Divisions cover fallbacks pointed at old hardcoded Google Drive images.
+
+Fixes shipped:
+- media_transcoder.py: cap 6MB→64MB, 2560px downscale (MAX_IMAGE_DIM), width ladder 200–2560 with `resolve_width()`, width-aware disk cache keys (`hash@w.fmt`).
+- server.py `/api/files/{path}`: cache-FIRST from disk (zero upstream), missing widths DERIVED locally from the cached 2560px derivative (~1s), cold path holds `_IMG_FETCH_SEM(6)`, encodes via `asyncio.to_thread`, honest repr() error logs, `?w=` param support.
+- emergent_storage.py: `_UPSTREAM_SEM(6)` + 4-attempt retry/backoff on 5xx AND 404 (upstream lies under load), real status codes in errors.
+- SelectiveGZipMiddleware: /api/files + /api/uploads bypass gzip entirely.
+- prewarm_media_cache.py: one-off warmer, all 397 images × (full + 7 widths) × (avif + webp) — COMPLETE, 0 failures. Re-runnable; fast path derives from cached full-size.
+- thumb.js: `?w=` appended for /api/files/ URLs (admin thumbs now 14KB).
+- Divisions.jsx + DEFAULT_COVERS: fallback covers = current uploaded images (not old Google IDs).
+- index.js: service-worker kill-switch + Cache Storage purge. useSiteSettings.jsx: 24h TTL on cached settings.
+- 7 dead gallery records (July uploads, objects confirmed gone via gentle audit) deleted. 60+ "missing" objects claimed under load were PHANTOM 404s — verified alive, NOT deleted.
+
+Verified (iteration_31, 100% pass): Office spaces folder 16/16 images load, lightbox navigation renders, 30-way concurrent burst → 40/40 HTTP 200 (was 60% 404 + 20% 502), admin thumbnails load, Divisions covers current.
+
+Known platform note: the preview ingress rewrites Cache-Control on /api/files to no-store (backend sends `public, max-age=31536000, immutable` — confirmed via localhost). Not fixable from app code; server-side disk cache keeps repeat loads ~1s regardless.
+Deferred nits: lightbox counter shows page count (05/15) not folder count (05/108); non-browser clients without Accept: avif/webp get the full original (?w= ignored).
 ## Iteration 29 — Twilio WhatsApp Integration (2026-07)
 - User request: "Add the Twilio integration to my app." Choices: WhatsApp messaging (not SMS), business alert + client confirmation per enquiry, hook into the existing ConsultationModal lead form (no duplicate form). File & media storage task DROPPED per user.
 - New module `backend/whatsapp_notify.py`: `notify_new_lead(lead)` sends (1) studio alert to `STUDIO_WHATSAPP_TO` and (2) client confirmation to the lead's phone, via Twilio Programmable WhatsApp (`client.messages.create`, `whatsapp:`-prefixed addresses). `to_e164()` normalises Indian numbers (10-digit → +91, strips trunk 0).
