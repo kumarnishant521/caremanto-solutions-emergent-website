@@ -27,6 +27,22 @@ const queryClient = new QueryClient({
 });
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
+
+// Kill-switch — unregister any legacy service workers and purge Cache
+// Storage left behind by earlier builds served from this domain. Without
+// this, a stale worker keeps serving an OLD copy of the site whenever the
+// network flakes or a refresh races a reload.
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => regs.forEach((r) => r.unregister()))
+    .catch(() => {});
+  if (window.caches && typeof caches.keys === "function") {
+    caches.keys()
+      .then((keys) => keys.forEach((k) => caches.delete(k)))
+      .catch(() => {});
+  }
+}
+
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>

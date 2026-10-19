@@ -7,6 +7,7 @@ load_dotenv(ROOT_DIR / '.env')
 import os
 import re
 import uuid
+import asyncio
 import logging
 import bcrypt
 import jwt
@@ -29,6 +30,7 @@ from media_transcoder import (
     is_transcodable_image,
     negotiate_image_format,
     maybe_transcoded_bytes,
+    resolve_width,
     transcode_video_h265_async,
     ffmpeg_available,
     MEDIA_CACHE_DIR,
@@ -554,8 +556,8 @@ async def delete_video(vid: str, _admin=Depends(get_current_admin)):
 # ------------------------------------------------------------------ section covers
 DEFAULT_MARQUEE = ["INTERIORS", "RESTORATION", "REDEFINING SPACES", "SERVICES"]
 DEFAULT_COVERS = {
-    "interiors_cover":   "https://lh3.googleusercontent.com/d/1F9U9UjI9CHuxR-AkUvJZQRrom_oF10pm=w1400",
-    "restoration_cover": "https://lh3.googleusercontent.com/d/1tMuPICaLjYIn8smCG0cize45rzG9DKPo=w1400",
+    "interiors_cover":   "https://design-restore-pro.preview.emergentagent.com/api/uploads/4bd2911f6f554d43b094fdd918334f0f.jpeg",
+    "restoration_cover": "https://design-restore-pro.preview.emergentagent.com/api/files/caremanto/uploads/8e82ea6b7a534ab99f45d55118a94dc4.jpg",
     "hero_extra":        [],
     "hero_images":       [],
     "hero_interval_seconds": 4.5,
@@ -1319,7 +1321,13 @@ async def get_file(path: str, request: Request):
                 except Exception: pass
 
             raw = bytes(buf)
-            result = maybe_transcoded_bytes(path, raw, content_type, accept)
+            # Optional thumbnail width (?w=300) — snapped to the cache ladder.
+            width = resolve_width(request.query_params.get("w"))
+            # Pillow encode is CPU-bound — run it off the event loop so a
+            # burst of cold image requests can't stall the whole API.
+            result = await asyncio.to_thread(
+                maybe_transcoded_bytes, path, raw, content_type, accept, width
+            )
             if result is not None:
                 data, mime, fmt = result
                 return Response(
@@ -1648,10 +1656,23 @@ app.add_middleware(
 )
 
 # ------------------------------------------------------------------ compression
-# Brotli/Gzip transparent compression for every JSON/HTML/JS/CSS response
-# above 500 bytes. Static image/video payloads are excluded from
-# recompression by Starlette (they're not text-encodable).
-app.add_middleware(GZipMiddleware, minimum_size=500, compresslevel=6)
+# GZip for JSON/HTML/text responses above 500 bytes. Image/video payloads
+# (/api/files, /api/uploads) are already compressed formats — gzipping a
+# 20 MB JPEG again costs seconds of CPU ON the event loop and stalls every
+# other request, so those paths bypass compression entirely.
+class SelectiveGZipMiddleware:
+    def __init__(self, app):
+        self.app = app
+        self._gzip = GZipMiddleware(app, minimum_size=500, compresslevel=6)
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http" and scope.get("path", "").startswith(("/api/files", "/api/uploads")):
+            await self.app(scope, receive, send)
+            return
+        await self._gzip(scope, receive, send)
+
+
+app.add_middleware(SelectiveGZipMiddleware)
 
 
 # ------------------------------------------------------------------ security headers

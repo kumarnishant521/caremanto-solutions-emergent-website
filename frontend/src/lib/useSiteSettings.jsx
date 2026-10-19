@@ -16,6 +16,10 @@ import { KEYWORDS, pageTitleFor as staticTitleFor } from "./seo";
  */
 
 const STORAGE_KEY = "caremanto:site-settings";
+// Only trust the persisted copy for 24h. Older snapshots were the reason the
+// site briefly showed week-old copy after network hiccups — now anything
+// stale is dropped and re-fetched instead of rendered.
+const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 const FALLBACK_SECTIONS = {
   home:        { keywords: [] },
@@ -37,7 +41,9 @@ function readCache() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.sections) return parsed;
+    if (!parsed || !parsed.sections) return null;
+    if (!parsed.savedAt || Date.now() - parsed.savedAt > CACHE_MAX_AGE_MS) return null;
+    return parsed;
   } catch {}
   return null;
 }
@@ -52,7 +58,7 @@ export function SiteSettingsProvider({ children }) {
       const r = await api.get("/seo");
       if (r?.data && r.data.sections) {
         setSettings(r.data);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(r.data)); } catch {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...r.data, savedAt: Date.now() })); } catch {}
       }
     } catch {
       // silent — components still work off fallback

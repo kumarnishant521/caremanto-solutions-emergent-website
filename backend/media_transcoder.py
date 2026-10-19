@@ -54,10 +54,34 @@ MEDIA_CACHE_DIR = Path(os.environ.get(
 )).resolve()
 MEDIA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-# Skip transcoding for sources above this cap — Pillow can take 30 s+ to
-# encode a 14 MB JPEG under load, causing ingress 502s. Above the cap the
-# original is served (still Gzip-compressed by the app / Cloudflare edge).
-MAX_TRANSCODE_BYTES = int(os.environ.get("MAX_TRANSCODE_BYTES", 6 * 1024 * 1024))
+# Hard safety cap — sources above this are served raw purely as a memory
+# guard. Real camera uploads (15–20 MB) sit well under it and are ALWAYS
+# transcoded now: downscaling (MAX_IMAGE_DIM) keeps their encode time
+# bounded, so the old "skip big files" behaviour is gone.
+MAX_TRANSCODE_BYTES = int(os.environ.get("MAX_TRANSCODE_BYTES", 64 * 1024 * 1024))
+
+# Longest edge of the served derivative. 2560 px covers the full-screen
+# lightbox on retina displays while shrinking 20 MB studio JPEGs to a few
+# hundred KB of AVIF/WebP.
+MAX_IMAGE_DIM = int(os.environ.get("MAX_IMAGE_DIM", 2560))
+
+# Admin thumbnails request explicit widths via ?w=. A fixed ladder keeps the
+# on-disk cache bounded (one entry per path × format × width).
+_WIDTH_LADDER = (200, 300, 400, 600, 800, 1200, 1600, 2560)
+
+
+def resolve_width(w) -> Optional[int]:
+    """Snap a requested ?w= value to the nearest ladder step ≥ request."""
+    try:
+        n = int(w)
+    except (TypeError, ValueError):
+        return None
+    if n <= 0:
+        return None
+    for step in _WIDTH_LADDER:
+        if n <= step:
+            return step
+    return _WIDTH_LADDER[-1]
 
 
 # --- format negotiation --------------------------------------------------
@@ -91,13 +115,14 @@ def is_transcodable_image(content_type: str) -> bool:
 
 # --- cache primitives ----------------------------------------------------
 
-def _cache_key(path: str, fmt: str) -> Path:
+def _cache_key(path: str, fmt: str, width: Optional[int] = None) -> Path:
     h = hashlib.sha1(path.encode("utf-8")).hexdigest()
-    return MEDIA_CACHE_DIR / f"{h}.{fmt}"
+    suffix = f"@{width}" if width else ""
+    return MEDIA_CACHE_DIR / f"{h}{suffix}.{fmt}"
 
 
-def cached_bytes(path: str, fmt: str) -> Optional[bytes]:
-    p = _cache_key(path, fmt)
+def cached_bytes(path: str, fmt: str, width: Optional[int] = None) -> Optional[bytes]:
+    p = _cache_key(path, fmt, width)
     if p.exists() and p.stat().st_size > 0:
         try:
             return p.read_bytes()
@@ -106,8 +131,8 @@ def cached_bytes(path: str, fmt: str) -> Optional[bytes]:
     return None
 
 
-def write_cache(path: str, fmt: str, data: bytes) -> None:
-    p = _cache_key(path, fmt)
+def write_cache(path: str, fmt: str, data: bytes, width: Optional[int] = None) -> None:
+    p = _cache_key(path, fmt, width)
     tmp = p.with_suffix(p.suffix + ".tmp")
     try:
         tmp.write_bytes(data)
@@ -122,7 +147,7 @@ _MIME_FOR = {"avif": "image/avif", "webp": "image/webp"}
 _QUALITY  = {"avif": 60, "webp": 75}
 
 
-def transcode_image_bytes(raw: bytes, target: str) -> Tuple[bytes, str]:
+def transcode_image_bytes(raw: bytes, target: str, max_dim: Optional[int] = None) -> Tuple[bytes, str]:
     """
     Encode `raw` (JPEG/PNG bytes) into `target` ("avif" or "webp") and
     return `(encoded_bytes, mime_type)`.
@@ -136,6 +161,13 @@ def transcode_image_bytes(raw: bytes, target: str) -> Tuple[bytes, str]:
         # Normalise mode to something the encoder likes; AVIF prefers RGB(A).
         if img.mode not in ("RGB", "RGBA"):
             img = img.convert("RGBA" if "A" in img.mode else "RGB")
+
+        # Downscale oversized sources before encoding — bounded encode time
+        # and dramatically smaller output, with no visible loss at the sizes
+        # the site renders (tiles ≤ ~800 px, lightbox ≤ 2560 px).
+        limit = max_dim or MAX_IMAGE_DIM
+        if max(img.size) > limit:
+            img.thumbnail((limit, limit), Image.LANCZOS)
 
         buf = io.BytesIO()
         if target == "webp":
@@ -158,12 +190,14 @@ def maybe_transcoded_bytes(
     raw: bytes,
     content_type: str,
     accept_header: str,
+    width: Optional[int] = None,
 ) -> Optional[Tuple[bytes, str, str]]:
     """
     High-level façade used by `/api/files/{path}`.
 
     Returns `(bytes, mime, "avif"|"webp")` if a smaller version was produced
     or cached; `None` if the request should fall back to the raw stream.
+    `width` (from ?w=) targets a thumbnail-sized derivative from the ladder.
     """
     if not is_transcodable_image(content_type):
         return None
@@ -172,23 +206,22 @@ def maybe_transcoded_bytes(
         return None
 
     # 1) cache hit — always served regardless of source size
-    cached = cached_bytes(path, target)
+    cached = cached_bytes(path, target, width)
     if cached is not None:
         return cached, _MIME_FOR[target], target
 
-    # 2) refuse to encode extremely large sources — falls back to the raw
-    # stream so the ingress never sees a >20s hang under first cold hit.
+    # 2) refuse to encode absurdly large sources — memory guard only.
     if len(raw) > MAX_TRANSCODE_BYTES:
         logger.info(f"transcode skipped (source {len(raw)}B > cap {MAX_TRANSCODE_BYTES}B) for {path}")
         return None
 
     # 3) encode & cache
     try:
-        data, mime = transcode_image_bytes(raw, target)
+        data, mime = transcode_image_bytes(raw, target, max_dim=width)
     except Exception as e:
         logger.warning(f"transcode failed for {path} → {target}: {e}")
         return None
-    write_cache(path, target, data)
+    write_cache(path, target, data, width)
     return data, mime, target
 
 
