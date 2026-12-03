@@ -82,9 +82,10 @@ export default function StudioPage() {
           <Rise delay={120} className="md:col-span-5">
             <div className="aspect-[4/5] overflow-hidden">
               <img
-                src="https://images.pexels.com/photos/33685863/pexels-photo-33685863.jpeg"
-                alt="Caremanto atelier"
+                src="https://design-restore-pro.preview.emergentagent.com/api/files/caremanto/uploads/a01551772f1544b8b69b04acfa54d5d9.jpeg?w=800"
+                alt="A Caremanto dining nook with a marble feature wall — original project from the Caremanto portfolio"
                 className="w-full h-full object-cover"
+                loading="lazy"
               />
             </div>
           </Rise>
@@ -108,8 +109,8 @@ export default function StudioPage() {
             </p>
 
             <div className="grid grid-cols-3 gap-6 border-t border-[var(--line)] pt-8">
-              <Stat n="700+" l="Renovations Delivered" />
-              <Stat n="12" l="Cities" />
+              <Stat n="300+" l="Renovations Delivered" />
+              <Stat n="6" l="Cities" />
               <Stat n="2018" l="Est." />
             </div>
           </Rise>
