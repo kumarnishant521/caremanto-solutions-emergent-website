@@ -404,3 +404,10 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 
 ## Iteration 35 — Studio Page Image + Stats (2026-12, agentic edits)
 - StudioPage.jsx: story image swapped from Pexels stock to an original library photo (RESIDENTIAL dining nook, object-storage a0155177…jpeg?w=800, watermark visible). Stats updated: 700+ → 300+ Renovations Delivered, 12 → 6 Cities (2018 Est. unchanged). Verified via screenshot.
+
+## Iteration 36 — Projects Admin: Full Content Editing (2026-12)
+- User could not change project cover images / write-up from admin (Grid Layouts → Projects). Backend CRUD was fine (verified PUT 200) — the gap was UX: cover was a raw URL text field.
+- AdminProjects.jsx editor now has: live cover preview, "Upload from device" (POST /api/admin/upload), "Choose from library" modal (540 gallery photos, category filter, 48-per-page "Show more" pagination), URL field, Clear; "+ Add from library" appends to additional images. Title/story/location/year all editable; Save → PUT /admin/projects/{id}.
+- data-testids: project-title, project-story, project-cover-preview/-url/-upload/-library, project-images-textarea/-library, library-modal, library-filter, library-pick-*, library-show-more, admin-edit-project-*.
+- Fixed striped-rendering artifact in mass-image grids: canvas pixel check proved decoded data was perfect (banding 0) — headless compositor artifact under ~100+ simultaneous AVIF decodes. Capped grids at 48 with Show more + thumbUrl(?w=300) in AdminProjects picker AND AdminCovers hero grid.
+- NOTE: during testing, sample project "The Marble Enfilade" (aafde247) cover/story were modified then cover restored to original Google URL; story now "A study in veined marble and quiet light — enfilade rooms composed around proportion and restraint."

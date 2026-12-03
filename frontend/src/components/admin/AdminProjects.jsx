@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, NAV_CATEGORIES } from "../../lib/api";
+import { thumbUrl } from "../../lib/thumb";
 import { toast } from "sonner";
+
+const BACKEND = process.env.REACT_APP_BACKEND_URL;
 
 const EMPTY = {
   title: "", category: "interiors", subcategory: "Residential",
@@ -13,19 +16,60 @@ export default function AdminProjects() {
   const [editing, setEditing] = useState(null); // project id or 'new'
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
+  const [photos, setPhotos] = useState([]);
+  const [libraryFor, setLibraryFor] = useState(null); // 'cover' | 'gallery' | null
+  const [libraryCat, setLibraryCat] = useState("ALL");
+  const [libraryLimit, setLibraryLimit] = useState(48);
+  const [uploading, setUploading] = useState(false);
 
   const load = () => {
     setLoading(true);
     api.get("/projects").then((r) => setProjects(r.data)).finally(() => setLoading(false));
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => { api.get("/gallery").then((r) => setPhotos(r.data || [])).catch(() => {}); }, []);
 
   const startNew = () => { setForm(EMPTY); setEditing("new"); };
   const startEdit = (p) => {
     setForm({ ...EMPTY, ...p });
     setEditing(p.id);
   };
-  const cancel = () => { setEditing(null); setForm(EMPTY); };
+  const cancel = () => { setEditing(null); setForm(EMPTY); setLibraryFor(null); };
+
+  // Upload a file straight into the media library and use it as the cover.
+  const uploadCover = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await api.post("/admin/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      setForm((p) => ({ ...p, cover_image: `${BACKEND}${r.data.url}` }));
+      toast.success("Cover uploaded.");
+    } catch { toast.error("Upload failed."); }
+    finally { setUploading(false); e.target.value = ""; }
+  };
+
+  const pickFromLibrary = (url) => {
+    if (libraryFor === "cover") {
+      setForm((p) => ({ ...p, cover_image: url }));
+    } else if (libraryFor === "gallery") {
+      setForm((p) => ({ ...p, images: [...(p.images || []), url] }));
+    }
+    setLibraryFor(null);
+  };
+
+  const openLibrary = (target) => {
+    setLibraryCat("ALL");
+    setLibraryLimit(48);
+    setLibraryFor(target);
+  };
+
+  const libraryPhotos = useMemo(() => {
+    if (libraryCat === "ALL") return photos;
+    return photos.filter((p) => p.category === libraryCat);
+  }, [photos, libraryCat]);
 
   const save = async () => {
     if (!form.title || !form.cover_image) return toast.error("Title and cover image are required.");
@@ -75,7 +119,7 @@ export default function AdminProjects() {
             <button onClick={cancel} className="admin-btn ghost">Cancel</button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Field label="Title *"><input className="admin-input" value={form.title} onChange={(e)=>setForm({...form,title:e.target.value})}/></Field>
+            <Field label="Title *"><input className="admin-input" data-testid="project-title" value={form.title} onChange={(e)=>setForm({...form,title:e.target.value})}/></Field>
             <Field label="Category">
               <select className="admin-input" value={form.category} onChange={(e)=>{
                 const cat = e.target.value;
@@ -93,17 +137,52 @@ export default function AdminProjects() {
             </Field>
             <Field label="Location"><input className="admin-input" value={form.location} onChange={(e)=>setForm({...form,location:e.target.value})}/></Field>
             <Field label="Year"><input className="admin-input" value={form.year} onChange={(e)=>setForm({...form,year:e.target.value})}/></Field>
-            <Field label="Cover Image URL *"><input className="admin-input" value={form.cover_image} onChange={(e)=>setForm({...form,cover_image:e.target.value})} placeholder="https://…"/></Field>
+            <Field label="Cover Image *" span>
+              <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-start">
+                <div className="aspect-[4/3] overflow-hidden bg-[var(--bg-2)] border border-[var(--line)]" data-testid="project-cover-preview">
+                  {form.cover_image
+                    ? <img src={form.cover_image} alt="Cover preview" className="w-full h-full object-cover"/>
+                    : <div className="w-full h-full flex items-center justify-center text-[11px] tracking-widest uppercase text-[var(--muted)]">No cover</div>}
+                </div>
+                <div>
+                  <input
+                    className="admin-input"
+                    value={form.cover_image}
+                    onChange={(e)=>setForm({...form,cover_image:e.target.value})}
+                    placeholder="https://…"
+                    data-testid="project-cover-url"
+                  />
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <label className={`admin-btn ghost cursor-pointer ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
+                      {uploading ? "Uploading…" : "Upload from device"}
+                      <input type="file" accept="image/*" onChange={uploadCover} style={{ display: "none" }} data-testid="project-cover-upload"/>
+                    </label>
+                    <button type="button" onClick={() => openLibrary("cover")} className="admin-btn ghost" data-testid="project-cover-library">
+                      Choose from library
+                    </button>
+                    {form.cover_image && (
+                      <button type="button" onClick={() => setForm({...form, cover_image: ""})} className="admin-btn danger">Clear</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Field>
             <Field label="Additional Image URLs (one per line)" span>
               <textarea
                 className="admin-input"
                 rows={4}
+                data-testid="project-images-textarea"
                 value={(form.images || []).join("\n")}
                 onChange={(e)=>setForm({...form,images:e.target.value.split("\n").map(s=>s.trim()).filter(Boolean)})}
               />
+              <div className="mt-3">
+                <button type="button" onClick={() => openLibrary("gallery")} className="admin-btn ghost" data-testid="project-images-library">
+                  + Add from library
+                </button>
+              </div>
             </Field>
             <Field label="Story / Description" span>
-              <textarea className="admin-input" rows={4} value={form.story} onChange={(e)=>setForm({...form,story:e.target.value})}/>
+              <textarea className="admin-input" rows={4} data-testid="project-story" value={form.story} onChange={(e)=>setForm({...form,story:e.target.value})}/>
             </Field>
             <label className="flex items-center gap-3 text-[13px]">
               <input type="checkbox" checked={!!form.featured} onChange={(e)=>setForm({...form,featured:e.target.checked})}/>
@@ -138,11 +217,67 @@ export default function AdminProjects() {
               <div className="font-serif text-[20px] leading-tight mb-1">{p.title}</div>
               <div className="text-[12px] text-[var(--muted)] mb-4">{p.location}{p.location && p.year ? " · " : ""}{p.year}</div>
               <div className="mt-auto flex gap-2">
-                <button onClick={() => startEdit(p)} className="admin-btn ghost flex-1">Edit</button>
+                <button onClick={() => startEdit(p)} className="admin-btn ghost flex-1" data-testid={`admin-edit-project-${p.id}`}>Edit</button>
                 <button onClick={() => remove(p.id)} className="admin-btn danger">Delete</button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Library picker modal — choose any photo from the media library */}
+      {libraryFor && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" data-testid="library-modal">
+          <div className="absolute inset-0 bg-black/70" onClick={() => setLibraryFor(null)} />
+          <div className="relative admin-card w-full max-w-5xl max-h-[85vh] flex flex-col p-6 md:p-8">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <h3 className="font-serif text-[22px]">
+                {libraryFor === "cover" ? "Choose cover image" : "Add image to project"}
+              </h3>
+              <div className="flex items-center gap-3">
+                <select className="admin-input !w-auto text-[12px]" value={libraryCat} onChange={(e) => { setLibraryCat(e.target.value); setLibraryLimit(48); }} data-testid="library-filter">
+                  <option value="ALL">All Categories</option>
+                  <option value="RESIDENTIAL">Residential</option>
+                  <option value="COMMERCIAL">Commercial</option>
+                  <option value="RESTORATION & RENOVATIONS">Restoration & Renovations</option>
+                </select>
+                <button onClick={() => setLibraryFor(null)} className="admin-btn ghost" data-testid="library-close">Close</button>
+              </div>
+            </div>
+            <div className="overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {libraryPhotos.slice(0, libraryLimit).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => pickFromLibrary(p.image)}
+                    data-testid={`library-pick-${p.id}`}
+                    className="relative aspect-square overflow-hidden group outline outline-transparent hover:outline hover:outline-[2px] hover:outline-[var(--gold-hi)] transition-all"
+                  >
+                    <img src={thumbUrl(p.image, 300)} alt={p.alt_text || ""} loading="lazy" className="w-full h-full object-cover"/>
+                    <span className="absolute left-2 bottom-2 right-2 text-[9px] tracking-[0.2em] uppercase text-white/90 line-clamp-1 bg-black/50 px-1 py-0.5">
+                      {p.category}{p.subcategory ? ` · ${p.subcategory}` : ""}
+                    </span>
+                  </button>
+                ))}
+                {libraryPhotos.length === 0 && (
+                  <div className="col-span-full py-12 text-center text-[var(--muted)] text-[13px]">No photographs in this category yet.</div>
+                )}
+              </div>
+              {libraryPhotos.length > libraryLimit && (
+                <div className="py-5 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setLibraryLimit((n) => n + 48)}
+                    className="admin-btn ghost"
+                    data-testid="library-show-more"
+                  >
+                    Show more ({libraryPhotos.length - libraryLimit} remaining)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </section>

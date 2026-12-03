@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
+import { thumbUrl } from "../../lib/thumb";
 import { toast } from "sonner";
 
 /**
@@ -176,7 +177,7 @@ export default function AdminCovers() {
                     sel ? "outline outline-[3px] outline-[var(--gold-hi)]" : "outline outline-transparent hover:outline hover:outline-[1px] hover:outline-[#F5EEE0]/40"
                   }`}
                 >
-                  <img src={p.image} alt="" className="w-full h-full object-cover"/>
+                  <img src={thumbUrl(p.image, 300)} alt="" loading="lazy" className="w-full h-full object-cover"/>
                   <div className={`absolute inset-0 bg-black/40 transition-opacity ${sel ? "opacity-30" : "opacity-0 group-hover:opacity-20"}`} />
                   <span className={`absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-[13px] font-bold border ${
                     sel ? "bg-[var(--gold-hi)] text-black border-[var(--gold-hi)]" : "bg-black/60 text-white border-white/40"
