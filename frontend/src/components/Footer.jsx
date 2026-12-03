@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Instagram, Linkedin, Twitter, Youtube, Globe } from "lucide-react";
 import { useConsultation } from "../lib/useConsultation";
 import { STUDIO } from "../lib/studio";
 import { useSiteSettings } from "../lib/useSiteSettings";
 import { WhatsAppIcon } from "./ConsultationModal";
+import FaqModal from "./FaqModal";
 
 // Icon map — allows admins to reference an icon by key when editing socials.
 const SOCIAL_ICONS = {
@@ -24,6 +26,7 @@ const DEFAULT_SOCIALS = [
 export default function Footer() {
   const { open: openConsult } = useConsultation();
   const { settings } = useSiteSettings();
+  const [faqOpen, setFaqOpen] = useState(false);
   const f = settings.footer || {};
   const tagline1  = f.tagline_1 || "Let's compose";
   const tagline2  = f.tagline_2 || "something enduring.";
@@ -85,7 +88,16 @@ export default function Footer() {
               <li><Link to="/gallery"  data-testid="footer-gallery"  className="hover:text-[var(--gold)] transition-colors">Gallery</Link></li>
               <li><Link to="/films"    data-testid="footer-films"    className="hover:text-[var(--gold)] transition-colors">Films</Link></li>
               <li><Link to="/contact"  data-testid="footer-contact"  className="hover:text-[var(--gold)] transition-colors">Contact</Link></li>
-              <li><Link to="/faq"      data-testid="footer-faq"      className="hover:text-[var(--gold)] transition-colors">FAQ</Link></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setFaqOpen(true)}
+                  data-testid="footer-faq"
+                  className="hover:text-[var(--gold)] transition-colors"
+                >
+                  FAQ
+                </button>
+              </li>
             </ul>
 
             <div className="overline mb-4 mt-8">Practices</div>
@@ -200,6 +212,7 @@ export default function Footer() {
           </div>
         </div>
       </div>
+      <FaqModal open={faqOpen} onClose={() => setFaqOpen(false)} />
     </footer>
   );
 }

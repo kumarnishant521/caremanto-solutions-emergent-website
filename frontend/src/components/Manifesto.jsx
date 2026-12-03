@@ -27,6 +27,25 @@ const CHAPTERS = [
   },
 ];
 
+const USP = [
+  {
+    title: "Trust",
+    body: "One dedicated team, accountable from the first sketch to the final handover.",
+  },
+  {
+    title: "Transparency",
+    body: "Open-book, itemised estimates — what we specify is exactly what you pay for.",
+  },
+  {
+    title: "Integrity",
+    body: "We promise only what we can deliver, and we deliver everything we promise.",
+  },
+  {
+    title: "Timely Commitments",
+    body: "Milestone schedules committed in writing — and honoured.",
+  },
+];
+
 export default function Manifesto() {
   return (
     <section
@@ -67,6 +86,41 @@ export default function Manifesto() {
             </Rise>
           ))}
         </div>
+
+        {/* USP — the promise underneath the chapters */}
+        <Rise delay={120}>
+          <div
+            data-testid="manifesto-usp"
+            className="mt-20 md:mt-32 border border-[var(--line)] relative overflow-hidden"
+          >
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-[var(--gold)]" />
+            <div className="px-6 py-12 md:px-16 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-center">
+              <div className="md:col-span-7">
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="w-10 h-[1px] bg-[var(--gold)]" />
+                  <span className="overline">Our Promise — The Caremanto USP</span>
+                </div>
+                <p className="font-serif text-[clamp(1.5rem,3vw,2.3rem)] leading-[1.18] tracking-[-0.01em]">
+                  Beautiful rooms are common.{" "}
+                  <span className="italic text-[var(--gold)]">A studio you can trust is not.</span>{" "}
+                  We build every project on transparency, integrity and commitments kept on time.
+                </p>
+              </div>
+              <ul className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--line)] border border-[var(--line)]">
+                {USP.map((u) => (
+                  <li
+                    key={u.title}
+                    data-testid={`usp-${u.title.toLowerCase().replace(/\s+/g, "-")}`}
+                    className="bg-[var(--bg-0)] p-6"
+                  >
+                    <div className="font-serif text-[19px] mb-2 text-[var(--gold)]">{u.title}</div>
+                    <p className="text-[13px] leading-relaxed text-[var(--ink)]/70">{u.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Rise>
       </div>
     </section>
   );
