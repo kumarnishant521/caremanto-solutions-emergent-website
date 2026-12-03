@@ -102,19 +102,28 @@ export default function Manifesto() {
                 </div>
                 <p className="font-serif text-[clamp(1.5rem,3vw,2.3rem)] leading-[1.18] tracking-[-0.01em]">
                   Beautiful rooms are common.{" "}
-                  <span className="italic text-[var(--gold)]">A studio you can trust is not.</span>{" "}
+                  <span className="italic text-[var(--gold)]">A company you can trust is not.</span>{" "}
                   We build every project on transparency, integrity and commitments kept on time.
                 </p>
               </div>
-              <ul className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--line)] border border-[var(--line)]">
-                {USP.map((u) => (
+              <ul className="md:col-span-5 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+                {USP.map((u, i) => (
                   <li
                     key={u.title}
                     data-testid={`usp-${u.title.toLowerCase().replace(/\s+/g, "-")}`}
-                    className="bg-[var(--bg-0)] p-6"
+                    className="group flex items-baseline gap-5 py-5 md:py-6 transition-colors duration-300 hover:bg-[var(--gold)]/[0.04]"
                   >
-                    <div className="font-serif text-[19px] mb-2 text-[var(--gold)]">{u.title}</div>
-                    <p className="text-[13px] leading-relaxed text-[var(--ink)]/70">{u.body}</p>
+                    <span className="font-mono-alt text-[10px] text-[var(--muted)] group-hover:text-[var(--gold)] transition-colors duration-300">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <div className="font-serif text-[19px] md:text-[21px] leading-snug text-[var(--gold)] mb-1.5">
+                        {u.title}
+                      </div>
+                      <p className="text-[13px] md:text-[14px] leading-relaxed text-[var(--ink)]/70 max-w-md">
+                        {u.body}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ul>

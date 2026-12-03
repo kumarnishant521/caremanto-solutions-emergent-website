@@ -394,3 +394,7 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - FaqModal.jsx (NEW): full-screen luxury FAQ overlay with 30 interior/renovation Q&As in 6 groups (Getting Started, Budget & Transparency, Timelines & Commitments, Materials & Quality, Restoration & Renovation, Payments & Handover). Accordion single-open, Framer Motion entrance, Esc/backdrop close, body scroll-lock. data-testids: faq-modal, faq-close, faq-question-01..30, faq-answer-01..30.
 - Footer.jsx: FAQ item is now a button (data-testid="footer-faq") that opens FaqModal (previously a Link to /faq placeholder). Modal mounted inside footer component.
 - Verified via screenshots: USP block renders; modal opens with 30 questions, accordion expands, Esc closes; desktop panel height capped (max-h), mobile full-screen. Frontend-only change; no backend impact.
+
+## Iteration 33 — USP Refinement (2026-12, agentic edits)
+- Manifesto.jsx: "A studio you can trust is not." → "A company you can trust is not." (user: it's a company, not a studio).
+- USP values restyled from cramped 2×2 hairline grid to an editorial numbered list (01–04, divide-y hairlines, gold serif titles, hover tint) — fixes "out of proportion" complaint. Verified desktop + 375px mobile via screenshot.
