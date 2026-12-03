@@ -8,6 +8,7 @@ const BACKEND = process.env.REACT_APP_BACKEND_URL;
 const EMPTY = {
   title: "", category: "interiors", subcategory: "Residential",
   location: "", year: "", story: "", cover_image: "", images: [],
+  before_images: [], after_images: [],
   featured: false, is_sample: false,
 };
 
@@ -56,6 +57,10 @@ export default function AdminProjects() {
       setForm((p) => ({ ...p, cover_image: url }));
     } else if (libraryFor === "gallery") {
       setForm((p) => ({ ...p, images: [...(p.images || []), url] }));
+    } else if (libraryFor === "before") {
+      setForm((p) => ({ ...p, before_images: [...(p.before_images || []), url] }));
+    } else if (libraryFor === "after") {
+      setForm((p) => ({ ...p, after_images: [...(p.after_images || []), url] }));
     }
     setLibraryFor(null);
   };
@@ -181,6 +186,34 @@ export default function AdminProjects() {
                 </button>
               </div>
             </Field>
+            <Field label="Before Photos — transformation chapter (one URL per line)" span>
+              <textarea
+                className="admin-input"
+                rows={3}
+                data-testid="project-before-textarea"
+                value={(form.before_images || []).join("\n")}
+                onChange={(e)=>setForm({...form,before_images:e.target.value.split("\n").map(s=>s.trim()).filter(Boolean)})}
+              />
+              <div className="mt-3">
+                <button type="button" onClick={() => openLibrary("before")} className="admin-btn ghost" data-testid="project-before-library">
+                  + Add from library
+                </button>
+              </div>
+            </Field>
+            <Field label="After Photos — transformation chapter (one URL per line)" span>
+              <textarea
+                className="admin-input"
+                rows={3}
+                data-testid="project-after-textarea"
+                value={(form.after_images || []).join("\n")}
+                onChange={(e)=>setForm({...form,after_images:e.target.value.split("\n").map(s=>s.trim()).filter(Boolean)})}
+              />
+              <div className="mt-3">
+                <button type="button" onClick={() => openLibrary("after")} className="admin-btn ghost" data-testid="project-after-library">
+                  + Add from library
+                </button>
+              </div>
+            </Field>
             <Field label="Story / Description" span>
               <textarea className="admin-input" rows={4} data-testid="project-story" value={form.story} onChange={(e)=>setForm({...form,story:e.target.value})}/>
             </Field>
@@ -232,7 +265,10 @@ export default function AdminProjects() {
           <div className="relative admin-card w-full max-w-5xl max-h-[85vh] flex flex-col p-6 md:p-8">
             <div className="flex items-center justify-between gap-4 mb-5">
               <h3 className="font-serif text-[22px]">
-                {libraryFor === "cover" ? "Choose cover image" : "Add image to project"}
+                {libraryFor === "cover" ? "Choose cover image"
+                  : libraryFor === "before" ? "Add a before photograph"
+                  : libraryFor === "after" ? "Add an after photograph"
+                  : "Add image to project"}
               </h3>
               <div className="flex items-center gap-3">
                 <select className="admin-input !w-auto text-[12px]" value={libraryCat} onChange={(e) => { setLibraryCat(e.target.value); setLibraryLimit(48); }} data-testid="library-filter">

@@ -417,3 +417,11 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Fix: installed pillow-heif==1.9.0 (+pillow 13.0.0), register_heif_opener() in media_transcoder.py, added image/heic + image/heif to _TRANSCODABLE_MIMES. HEIC now transcodes to AVIF (verified: .heic → 483KB AVIF 2560px). requirements.txt updated.
 - Verified 25MB uploads work fine (2.2s) — no ingress limit issue. New covers pre-warmed into cache (13db3f60 jpeg 16 variants, c1bc907d heic 10 variants + others). FeaturedWorks screenshot: 3/3 covers render, incl. both HEIC covers.
 - Note: user renamed sample project to "Baked in Bombay" via the new admin editor — their edits are live.
+
+## Iteration 38 — Transformation Story (Before/After) on Project Pages (2026-12)
+- User sent 5 BEFORE photos of a century-old property (night exterior, tape-measure survey, gutted corridor, blue back room, debris) to build a 1-page transformation story; AFTER photos arrive in their next message.
+- Models: ProjectIn/Project gained before_images[] + after_images[]. Target project: 68c34b0e "The Saffron Crest" (user had repurposed the old "Brick Almanac" card hours earlier — my first PUT clobbered it, immediately restored with their data + before set attached).
+- ProjectDetailPage.jsx: new "The Transformation" section (data-testid="transformation") — narrative lede (3 paragraphs), Chapter I "The Space We Found" (before grid, desaturated documentary treatment, BEFORE · 01.. captions), gold divider "Then — months of quiet, deliberate work", Chapter II "The Return" (after grid, or elegant "after photographs are being framed" placeholder when empty). Section renders only when before/after images exist.
+- AdminProjects.jsx: Before/After textarea fields + Add-from-library for each (libraryFor: cover|gallery|before|after).
+- CAUGHT BUG: two uploads in a batch returned wrong content (uploaded during a uvicorn hot-reload from a concurrent code edit). Verified each file individually after re-upload — all 5 now correct (382d0afd ext webp, b1ca3b48 tape webp, db594b71 corridor jpg, d510148e blue webp, 8870ee98 debris jpg). Lesson: never batch uploads while editing backend code.
+- TODO (next user message): upload 5 AFTER photos → set after_images on project 68c34b0e; consider updating cover_image to an after shot.

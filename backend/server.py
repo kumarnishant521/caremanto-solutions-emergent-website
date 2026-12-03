@@ -108,6 +108,8 @@ class ProjectIn(BaseModel):
     story: Optional[str] = ""
     cover_image: str
     images: List[str] = Field(default_factory=list)
+    before_images: List[str] = Field(default_factory=list)  # transformation "before" set
+    after_images: List[str] = Field(default_factory=list)   # transformation "after" set
     featured: bool = False
     is_sample: bool = False
 

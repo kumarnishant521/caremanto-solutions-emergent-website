@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../lib/api";
+import { thumbUrl } from "../lib/thumb";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Rise } from "../components/Rise";
 
@@ -75,6 +76,129 @@ export default function ProjectDetailPage() {
                 {project.story}
               </p>
             </Rise>
+          </div>
+        </section>
+      )}
+
+      {/* Transformation — the before / after story */}
+      {(project.before_images?.length > 0 || project.after_images?.length > 0) && (
+        <section data-testid="transformation" className="border-t border-[var(--line)] pb-24 md:pb-32">
+          <div className="max-w-[1200px] mx-auto px-6 md:px-14 pt-20 md:pt-28">
+            <Rise>
+              <div className="flex items-center gap-3 mb-6">
+                <span className="w-10 h-[1px] bg-[var(--gold)]" />
+                <span className="overline">The Transformation</span>
+              </div>
+              <h2 className="font-serif text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.02] tracking-[-0.01em] max-w-3xl">
+                From what it was, <span className="italic text-[var(--gold)]">to what it could be.</span>
+              </h2>
+            </Rise>
+
+            <Rise delay={80}>
+              <div className="mt-10 max-w-2xl space-y-5 text-[15px] md:text-[16px] leading-[1.85] text-[var(--ink)]/75">
+                <p>
+                  Every restoration begins with listening. Before a single wall was opened, the
+                  house was walked, measured and photographed — its lean, its light, the way a
+                  century of weather had settled into its bones. Nothing was demolished in haste;
+                  everything was first understood.
+                </p>
+                <p>
+                  What we found was honest structure under a tired skin — brick worth keeping,
+                  beams worth saving, and rooms that only needed their proportions returned to
+                  them. The work that followed was equal parts archive and craft: documenting,
+                  numbering, dismantling, and rebuilding with the patience the building had earned.
+                </p>
+                <p>
+                  This is the part of a project few ever see — the dust, the tape measures, the
+                  shuttered afternoons. We show it because it is where trust is built: the distance
+                  between the first photograph and the last is exactly the distance between a
+                  promise made and a home delivered.
+                </p>
+              </div>
+            </Rise>
+
+            {/* Chapter I — Before */}
+            {project.before_images?.length > 0 && (
+              <div className="mt-16 md:mt-20" data-testid="transformation-before">
+                <Rise><div className="overline text-[var(--muted)] mb-8">Chapter I — The Space We Found</div></Rise>
+                <div className="grid grid-cols-2 md:grid-cols-6 gap-4 md:gap-5">
+                  {project.before_images.map((img, i) => (
+                    <Rise
+                      key={i}
+                      delay={i * 60}
+                      className={i < 2 ? "md:col-span-3" : "md:col-span-2"}
+                    >
+                      <figure className="group" data-testid={`before-photo-${i + 1}`}>
+                        <div className="overflow-hidden aspect-[4/5] bg-[var(--bg-1)]">
+                          <img
+                            src={thumbUrl(img, 600)}
+                            alt={`${project.title} — before ${i + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover saturate-[.82] contrast-[.97] transition-all duration-700 group-hover:saturate-100 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <figcaption className="mt-3 flex items-baseline gap-3">
+                          <span className="font-mono-alt text-[10px] tracking-[0.18em] text-[var(--gold)]">
+                            BEFORE · {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span className="hairline flex-1" />
+                        </figcaption>
+                      </figure>
+                    </Rise>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* The beat between chapters */}
+            <Rise>
+              <div className="my-16 md:my-24 flex items-center gap-6">
+                <span className="hairline flex-1" />
+                <span className="overline text-[var(--gold)] text-center">Then — months of quiet, deliberate work</span>
+                <span className="hairline flex-1" />
+              </div>
+            </Rise>
+
+            {/* Chapter II — After */}
+            <div data-testid="transformation-after">
+              <Rise><div className="overline text-[var(--muted)] mb-8">Chapter II — The Return</div></Rise>
+              {project.after_images?.length > 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-6 gap-4 md:gap-5">
+                  {project.after_images.map((img, i) => (
+                    <Rise
+                      key={i}
+                      delay={i * 60}
+                      className={i < 2 ? "md:col-span-3" : "md:col-span-2"}
+                    >
+                      <figure className="group" data-testid={`after-photo-${i + 1}`}>
+                        <div className="overflow-hidden aspect-[4/5] bg-[var(--bg-1)]">
+                          <img
+                            src={thumbUrl(img, 600)}
+                            alt={`${project.title} — after ${i + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <figcaption className="mt-3 flex items-baseline gap-3">
+                          <span className="font-mono-alt text-[10px] tracking-[0.18em] text-[var(--gold)]">
+                            AFTER · {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span className="hairline flex-1" />
+                        </figcaption>
+                      </figure>
+                    </Rise>
+                  ))}
+                </div>
+              ) : (
+                <Rise>
+                  <div data-testid="after-coming" className="border border-dashed border-[var(--line-strong)] px-8 py-14 text-center">
+                    <p className="font-serif italic text-[20px] text-[var(--ink)]/60">
+                      The after photographs are being framed — this chapter completes shortly.
+                    </p>
+                  </div>
+                </Rise>
+              )}
+            </div>
           </div>
         </section>
       )}
