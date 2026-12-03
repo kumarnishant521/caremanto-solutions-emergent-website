@@ -199,6 +199,52 @@ export default function ProjectDetailPage() {
                 </Rise>
               )}
             </div>
+
+            {/* Chapter III — Side by Side */}
+            {project.before_images?.length > 0 && project.after_images?.length > 0 && (
+              <div className="mt-20 md:mt-28" data-testid="transformation-pairs">
+                <Rise>
+                  <div className="overline text-[var(--muted)] mb-4">Chapter III — Side by Side</div>
+                  <p className="font-serif text-[clamp(1.3rem,2.2vw,1.8rem)] italic text-[var(--ink)]/80 max-w-xl mb-10 md:mb-14">
+                    The same walls, the same lane — seen before we began, and after we returned the keys.
+                  </p>
+                </Rise>
+                <div className="space-y-10 md:space-y-16">
+                  {project.before_images.slice(0, project.after_images.length).map((b, i) => (
+                    <Rise key={i} delay={i * 40}>
+                      <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" data-testid={`pair-${i + 1}`}>
+                        <figure className="relative overflow-hidden aspect-[4/3] bg-[var(--bg-1)] group">
+                          <img
+                            src={thumbUrl(b, 800)}
+                            alt={`${project.title} — before, view ${i + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover saturate-[.82] contrast-[.97] transition-all duration-700 group-hover:saturate-100"
+                          />
+                          <span className="absolute top-4 left-4 overline text-[9px] bg-[var(--bg-0)]/85 backdrop-blur px-3 py-1.5 tracking-[0.22em]">
+                            Before
+                          </span>
+                        </figure>
+                        {/* gold seam with arrow */}
+                        <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[var(--gold)] text-[var(--bg-0)] items-center justify-center shadow-lg">
+                          <span className="text-[16px] leading-none">→</span>
+                        </div>
+                        <figure className="relative overflow-hidden aspect-[4/3] bg-[var(--bg-1)] group">
+                          <img
+                            src={thumbUrl(project.after_images[i], 800)}
+                            alt={`${project.title} — after, view ${i + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                          <span className="absolute top-4 right-4 overline text-[9px] bg-[var(--gold)] text-[var(--bg-0)] px-3 py-1.5 tracking-[0.22em]">
+                            After
+                          </span>
+                        </figure>
+                      </div>
+                    </Rise>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
