@@ -32,7 +32,7 @@ export default function ApproachPage() {
           </h1>
         </Rise>
 
-        <div className="mt-20 md:mt-28 space-y-24 md:space-y-32">
+        <div className="mt-16 md:mt-20 space-y-12 md:space-y-14">
           {STEPS.map((s, i) => (
             <Rise key={s.n} delay={i * 60}>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-start">
@@ -52,7 +52,7 @@ export default function ApproachPage() {
                   </p>
                 </div>
               </div>
-              {i < STEPS.length - 1 && <div className="hairline mt-16" />}
+              {i < STEPS.length - 1 && <div className="hairline mt-8 md:mt-10" />}
             </Rise>
           ))}
         </div>

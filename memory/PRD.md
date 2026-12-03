@@ -398,3 +398,6 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 ## Iteration 33 — USP Refinement (2026-12, agentic edits)
 - Manifesto.jsx: "A studio you can trust is not." → "A company you can trust is not." (user: it's a company, not a studio).
 - USP values restyled from cramped 2×2 hairline grid to an editorial numbered list (01–04, divide-y hairlines, gold serif titles, hover tint) — fixes "out of proportion" complaint. Verified desktop + 375px mobile via screenshot.
+
+## Iteration 34 — Approach Page Spacing (2026-12, agentic edit)
+- ApproachPage.jsx: tightened step rhythm — container mt-20/md:mt-28 → mt-16/md:mt-20, space-y-24/md:space-y-32 → space-y-12/md:space-y-14, step hairline mt-16 → mt-8/md:mt-10. Step-to-step distance now ~177px (was ~290px+). Verified desktop + 375px mobile.
