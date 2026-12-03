@@ -39,6 +39,11 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 from PIL import Image, ImageFile
+from pillow_heif import register_heif_opener
+
+# iPhone/studio uploads often arrive as HEIC — register the decoder so the
+# transcode path can convert them to AVIF/WebP (browsers can't render HEIC).
+register_heif_opener()
 
 # Some studio uploads are progressively-encoded JPEGs — allow Pillow to load
 # them even if the byte stream is briefly truncated during network reads.
@@ -87,7 +92,7 @@ def resolve_width(w) -> Optional[int]:
 # --- format negotiation --------------------------------------------------
 
 _IMAGE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/avif"}
-_TRANSCODABLE_MIMES = {"image/jpeg", "image/jpg", "image/png"}
+_TRANSCODABLE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/heic", "image/heif"}
 
 
 def negotiate_image_format(accept: str) -> Optional[str]:

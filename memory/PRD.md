@@ -411,3 +411,9 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - data-testids: project-title, project-story, project-cover-preview/-url/-upload/-library, project-images-textarea/-library, library-modal, library-filter, library-pick-*, library-show-more, admin-edit-project-*.
 - Fixed striped-rendering artifact in mass-image grids: canvas pixel check proved decoded data was perfect (banding 0) — headless compositor artifact under ~100+ simultaneous AVIF decodes. Capped grids at 48 with Show more + thumbUrl(?w=300) in AdminProjects picker AND AdminCovers hero grid.
 - NOTE: during testing, sample project "The Marble Enfilade" (aafde247) cover/story were modified then cover restored to original Google URL; story now "A study in veined marble and quiet light — enfilade rooms composed around proportion and restraint."
+
+## Iteration 37 — HEIC Covers + FeaturedWorks Fix (2026-12)
+- User: Featured Works cover images "not uploading / not visible". Root cause: covers uploaded as .HEIC (iPhone) — content-type image/heic wasn't in the transcodable set, so raw HEIC was served and browsers can't render HEIC. A 25MB JPEG cover also played a role (slow cold first-view).
+- Fix: installed pillow-heif==1.9.0 (+pillow 13.0.0), register_heif_opener() in media_transcoder.py, added image/heic + image/heif to _TRANSCODABLE_MIMES. HEIC now transcodes to AVIF (verified: .heic → 483KB AVIF 2560px). requirements.txt updated.
+- Verified 25MB uploads work fine (2.2s) — no ingress limit issue. New covers pre-warmed into cache (13db3f60 jpeg 16 variants, c1bc907d heic 10 variants + others). FeaturedWorks screenshot: 3/3 covers render, incl. both HEIC covers.
+- Note: user renamed sample project to "Baked in Bombay" via the new admin editor — their edits are live.
