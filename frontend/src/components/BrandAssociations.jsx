@@ -20,6 +20,11 @@ const brands = [
 { name: "Elica", logo: "/api/files/caremanto/uploads/cf93375078634ef198bc4345fbe39253.png?w=400" },
 { name: "Faber", logo: "/api/files/caremanto/uploads/c96fb5c7da844ea08bd0604c91a35809.png?w=400" },
 { name: "Crompton", logo: "/api/files/caremanto/uploads/da2e58d189a24f779805234a8f5a14c6.png?w=400" },
+{ name: "Stanley", logo: "/api/files/caremanto/uploads/76c99a5fa66744448c164172a63c3b1f.png?w=400" },
+{ name: "Daikin", logo: "/api/files/caremanto/uploads/d6902e4119134f41a39463299bb21b39.png?w=400" },
+{ name: "General", logo: "/api/files/caremanto/uploads/43ab43dfd043441f9ac53747a787b864.png?w=400" },
+{ name: "Mitsubishi Electric", logo: "/api/files/caremanto/uploads/f3d0ecb8d37d477e9d531463e6c390de.png?w=400" },
+{ name: "UltraTech Cement", logo: "/api/files/caremanto/uploads/5049ac9c3d494bfeadf62c96516f7bda.png?w=400" },
 ];
 
 export default function BrandCarousel() {
