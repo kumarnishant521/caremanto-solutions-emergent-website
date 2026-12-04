@@ -502,3 +502,9 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 ## 2026-12-04 (update 6) — Carousel card recoloured to site cream
 
 - Changed the "Trusted by Leading Brands" carousel card from dark-navy `#050b2e` to the site's cream `bg-[var(--bg-1)]` with a hairline `border-[var(--line)]`; heading switched from white sans to the site's italic serif in `text-[var(--ink)]/90`. All 23 brand logos now sit on the soft cream and read clearly; carousel still slides every 2.5s and pauses on hover/touch. Verified at desktop & mobile.
+
+---
+
+## 2026-12-04 (update 7) — Carousel card switched to soft black
+
+- Changed the "Trusted by Leading Brands" carousel card background from cream to soft black `#141414`, heading to warm off-white `#f2ede4` (kept the italic serif). All 23 logos read clearly against the black; carousel still slides every 2.5s and pauses on hover/touch. Verified at desktop & mobile.

@@ -43,13 +43,13 @@ return () => clearInterval(interval);
 return (
 <section className="w-full py-12 px-4" data-testid="brand-associations-section">
 <div
-className="max-w-4xl mx-auto rounded-2xl bg-[var(--bg-1)] border border-[var(--line)] py-10 px-6 text-center overflow-hidden shadow-sm"
+className="max-w-4xl mx-auto rounded-2xl bg-[#141414] py-10 px-6 text-center overflow-hidden shadow-sm"
 onMouseEnter={() => setIsPaused(true)}
 onMouseLeave={() => setIsPaused(false)}
 onTouchStart={() => setIsPaused(true)}
 onTouchEnd={() => setIsPaused(false)}
 >
-<h2 className="font-serif italic text-[clamp(1.4rem,2.8vw,2.2rem)] leading-[1.15] tracking-tight text-[var(--ink)]/90 mb-8">
+<h2 className="font-serif italic text-[clamp(1.4rem,2.8vw,2.2rem)] leading-[1.15] tracking-tight text-[#f2ede4] mb-8">
 Trusted by Leading Brands
 </h2>
 
