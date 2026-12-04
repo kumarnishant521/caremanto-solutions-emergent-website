@@ -15,6 +15,11 @@ const brands = [
 { name: "Specta", logo: "/api/files/caremanto/uploads/047ec0cfe3424c059dc63940fcb6d51c.png?w=400" },
 { name: "Legrand", logo: "/api/files/caremanto/uploads/3920346429b84dfebcfe75cbc7beaa8e.png?w=400" },
 { name: "Polycab", logo: "/api/files/caremanto/uploads/893cb4211c2447b791a4e44ef173f5b5.png?w=400" },
+{ name: "Häfele", logo: "/api/files/caremanto/uploads/84e76785e08b4057984ac2726544526d.png?w=400" },
+{ name: "Astral", logo: "/api/files/caremanto/uploads/bc24a04824334bcda7da1bb0085a8428.png?w=400" },
+{ name: "Elica", logo: "/api/files/caremanto/uploads/cf93375078634ef198bc4345fbe39253.png?w=400" },
+{ name: "Faber", logo: "/api/files/caremanto/uploads/c96fb5c7da844ea08bd0604c91a35809.png?w=400" },
+{ name: "Crompton", logo: "/api/files/caremanto/uploads/da2e58d189a24f779805234a8f5a14c6.png?w=400" },
 ];
 
 export default function BrandCarousel() {

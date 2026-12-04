@@ -476,3 +476,10 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Replaced 5 logos in the "Trusted by Leading Brands" carousel with user-provided images: Kohler (white wordmark on black, trimmed), Jaquar, Roff (red Roff with tile-croc mascot), Johnson (Johnson Tiles), Kajaria.
 - Added 5 new brands from user uploads: NITCO (white on black), AGL (Asian Granito, red block), Specta (Quartz Surfaces, gold/dark), Legrand, Polycab — all cropped to the logo and uploaded via the media pipeline.
 - Carousel now cycles 13 brands every 2.5s on the dark-navy card above the footer; all images verified loading (naturalWidth > 0) on desktop.
+
+---
+
+## 2026-12-04 (update 3) — 5 more brands (18 total)
+
+- Added 5 more user-supplied brand logos to the "Trusted by Leading Brands" carousel: Häfele, Astral (Adhesives, on its blue block), Elica, Faber, Crompton — all cropped to the mark and served via the media pipeline.
+- Carousel now cycles 18 brands every 2.5s above the footer; all images verified loading on desktop.
