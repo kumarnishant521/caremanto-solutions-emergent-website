@@ -496,3 +496,9 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 
 - Added 5 more user-supplied brand logos to the "Trusted by Leading Brands" carousel: Stanley (Makers Of Beautiful), Daikin, General, Mitsubishi Electric, UltraTech Cement (on its yellow block) — all cropped to the mark and served via the media pipeline.
 - Carousel now cycles 23 brands every 2.5s above the footer; all images verified loading on desktop.
+
+---
+
+## 2026-12-04 (update 6) — Carousel card recoloured to site cream
+
+- Changed the "Trusted by Leading Brands" carousel card from dark-navy `#050b2e` to the site's cream `bg-[var(--bg-1)]` with a hairline `border-[var(--line)]`; heading switched from white sans to the site's italic serif in `text-[var(--ink)]/90`. All 23 brand logos now sit on the soft cream and read clearly; carousel still slides every 2.5s and pauses on hover/touch. Verified at desktop & mobile.
