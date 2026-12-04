@@ -98,7 +98,7 @@ export default function Manifesto() {
               <div className="md:col-span-7">
                 <div className="flex items-center gap-3 mb-6">
                   <span className="w-10 h-[1px] bg-[var(--gold)]" />
-                  <span className="overline">Our Promise — The Caremanto USP</span>
+                  <span className="overline">Our Promise — USP</span>
                 </div>
                 <p className="font-serif text-[clamp(1.5rem,3vw,2.3rem)] leading-[1.18] tracking-[-0.01em]">
                   Beautiful rooms are common.{" "}

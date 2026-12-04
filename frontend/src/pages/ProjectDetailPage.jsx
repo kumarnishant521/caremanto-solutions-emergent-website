@@ -113,7 +113,7 @@ export default function ProjectDetailPage() {
       )}
 
       {/* The Transformation — a magazine feature */}
-      {(project.before_images?.length > 0 || project.after_images?.length > 0) && (
+      {(project.before_images?.length > 0 || project.after_images?.length > 0 || (project.story_blocks || []).length > 0) && (
         <section data-testid="transformation" className="border-t border-[var(--line)] pb-24 md:pb-32">
           <div className="max-w-[1200px] mx-auto px-6 md:px-14 pt-20 md:pt-28">
             <Rise>
@@ -126,7 +126,54 @@ export default function ProjectDetailPage() {
               </h2>
             </Rise>
 
-            {/* ── the feature article: pictures and story wrap each other ── */}
+            {/* ── the feature article: CMS story blocks, or the built-in layout ── */}
+            {(project.story_blocks || []).length > 0 ? (
+            <article data-testid="story-article" className="mt-14 md:mt-20 max-w-[880px] mx-auto text-[15px] md:text-[16.5px] leading-[1.9] text-[var(--ink)]/80">
+              {(project.story_blocks || []).map((blk, i) => {
+                if (blk.type === "paragraph") return (
+                  <Rise key={i}><p data-testid={`story-para-${i}`} className={`${i > 0 ? "mt-8 " : ""}${blk.drop_cap ? "first-letter:font-serif first-letter:text-[3.4em] first-letter:leading-[0.8] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-[var(--gold)]" : ""}`}>{blk.text}</p></Rise>
+                );
+                if (blk.type === "image") return (
+                  <Rise key={i}><Fig src={blk.image} kind={blk.kind || "AFTER"} cap={blk.caption || ""} side={blk.side || "right"} title={project.title} idx={i + 1} /></Rise>
+                );
+                if (blk.type === "pullquote") return (
+                  <Rise key={i}><blockquote className="clear-both my-14 md:my-20 text-center" data-testid="story-pullquote">
+                    <div className="hairline w-16 mx-auto mb-8" />
+                    <p className="font-serif italic text-[clamp(1.5rem,3vw,2.3rem)] leading-[1.25] text-[var(--ink)]">&ldquo;{blk.text}&rdquo;</p>
+                    <div className="hairline w-16 mx-auto mt-8" />
+                  </blockquote></Rise>
+                );
+                if (blk.type === "feature") return (
+                  <Rise key={i}><figure className="clear-both my-14 md:my-20 lg:-mx-[18%]" data-testid="story-feature">
+                    <div className="overflow-hidden aspect-[16/10] md:aspect-[21/9] bg-[var(--bg-1)]">
+                      <img src={thumbUrl(blk.image, 1200)} alt={blk.caption || project.title} loading="lazy" className="w-full h-full object-cover" />
+                    </div>
+                    {blk.caption && <figcaption className="mt-4 flex items-baseline gap-3"><span className="font-mono-alt text-[10px] tracking-[0.18em] text-[var(--gold)]">{blk.caption}</span><span className="hairline flex-1" /></figcaption>}
+                  </figure></Rise>
+                );
+                if (blk.type === "pair") return (
+                  <Rise key={i}><div className="grid grid-cols-2 gap-4 md:gap-6 my-12 clear-both" data-testid={`story-pair-${i}`}>
+                    {[[blk.image, blk.caption], [blk.image2, blk.caption2]].filter(([s]) => s).map(([s, c], j) => (
+                      <figure key={j} className="group">
+                        <div className="overflow-hidden aspect-[4/5] bg-[var(--bg-1)]">
+                          <img src={thumbUrl(s, 600)} alt={c || project.title} loading="lazy" className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${blk.kind === "BEFORE" ? "saturate-[.82]" : ""}`} />
+                        </div>
+                        {c && <figcaption className="mt-3 flex items-baseline gap-3"><span className={`font-mono-alt text-[10px] tracking-[0.18em] ${blk.kind === "BEFORE" ? "text-[var(--muted)]" : "text-[var(--gold)]"}`}>{c}</span><span className="hairline flex-1" /></figcaption>}
+                      </figure>
+                    ))}
+                  </div></Rise>
+                );
+                return null;
+              })}
+              <div className="clear-both" />
+              <div className="mt-12 flex items-center gap-4">
+                <span className="hairline flex-1" />
+                <span className="overline text-[var(--muted)]">Restoration & photography — Caremanto Solutions</span>
+                <span className="hairline flex-1" />
+              </div>
+            </article>
+            ) : (
+            <>
             <article data-testid="story-article" className="mt-14 md:mt-20 max-w-[880px] mx-auto text-[15px] md:text-[16.5px] leading-[1.9] text-[var(--ink)]/80">
               <Rise>
                 {B[0] && <Fig src={B[0]} kind="BEFORE" cap="as we found it" side="right" title={project.title} idx={1} />}
@@ -287,6 +334,8 @@ export default function ProjectDetailPage() {
                 </div>
               </Rise>
             </article>
+            </>
+            )}
           </div>
         </section>
       )}

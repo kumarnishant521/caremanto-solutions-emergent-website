@@ -11,8 +11,10 @@ Safe to re-run: images already cached in both formats are skipped.
 Usage:  python prewarm_media_cache.py
 """
 import asyncio
+import json
 import logging
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -47,12 +49,15 @@ async def collect_paths(db) -> list:
         p = _extract(d.get("image") or "")
         if p:
             paths.add(p)
-    async for d in db.projects.find({}, {"cover_image": 1, "images": 1, "before_images": 1, "after_images": 1}):
+    async for d in db.projects.find({}, {"cover_image": 1, "images": 1, "before_images": 1, "after_images": 1, "story_blocks": 1}):
         for u in [d.get("cover_image") or "", *(d.get("images") or []),
                   *(d.get("before_images") or []), *(d.get("after_images") or [])]:
             p = _extract(u)
             if p:
                 paths.add(p)
+        # story blocks embed image URLs inside dicts — scan the JSON
+        for m in re.findall(r'/api/files/[^"\s]+', json.dumps(d.get("story_blocks") or [])):
+            paths.add(m)
     return sorted(paths)
 
 

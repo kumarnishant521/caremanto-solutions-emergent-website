@@ -9,6 +9,7 @@ const EMPTY = {
   title: "", category: "interiors", subcategory: "Residential",
   location: "", year: "", story: "", cover_image: "", images: [],
   before_images: [], after_images: [],
+  story_blocks: [],
   featured: false, is_sample: false,
 };
 
@@ -53,6 +54,16 @@ export default function AdminProjects() {
   };
 
   const pickFromLibrary = (url) => {
+    if (libraryFor && typeof libraryFor === "object") {
+      const { storyIdx, slot } = libraryFor;
+      setForm((p) => {
+        const blocks = [...(p.story_blocks || [])];
+        blocks[storyIdx] = { ...blocks[storyIdx], [slot === 2 ? "image2" : "image"]: url };
+        return { ...p, story_blocks: blocks };
+      });
+      setLibraryFor(null);
+      return;
+    }
     if (libraryFor === "cover") {
       setForm((p) => ({ ...p, cover_image: url }));
     } else if (libraryFor === "gallery") {
@@ -71,6 +82,38 @@ export default function AdminProjects() {
     setLibraryFor(target);
   };
 
+  const openLibraryForBlock = (storyIdx, slot) => {
+    setLibraryCat("ALL");
+    setLibraryLimit(48);
+    setLibraryFor({ storyIdx, slot });
+  };
+
+  // ── story block helpers ──────────────────────────────────────────────
+  const addBlock = (type) => setForm((p) => ({
+    ...p,
+    story_blocks: [...(p.story_blocks || []),
+      type === "paragraph" ? { type, text: "", drop_cap: false }
+      : type === "pullquote" ? { type, text: "" }
+      : type === "feature" ? { type, image: "", caption: "" }
+      : type === "pair" ? { type, image: "", image2: "", caption: "", caption2: "", kind: "AFTER" }
+      : { type, image: "", side: "right", caption: "", kind: "AFTER" }],
+  }));
+  const updateBlock = (i, patch) => setForm((p) => {
+    const blocks = [...(p.story_blocks || [])];
+    blocks[i] = { ...blocks[i], ...patch };
+    return { ...p, story_blocks: blocks };
+  });
+  const moveBlock = (i, dir) => setForm((p) => {
+    const blocks = [...(p.story_blocks || [])];
+    const j = i + dir;
+    if (j < 0 || j >= blocks.length) return p;
+    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+    return { ...p, story_blocks: blocks };
+  });
+  const removeBlock = (i) => setForm((p) => ({
+    ...p, story_blocks: (p.story_blocks || []).filter((_, j) => j !== i),
+  }));
+
   const libraryPhotos = useMemo(() => {
     if (libraryCat === "ALL") return photos;
     return photos.filter((p) => p.category === libraryCat);
@@ -82,6 +125,8 @@ export default function AdminProjects() {
       title: form.title, category: form.category, subcategory: form.subcategory,
       location: form.location || "", year: form.year || "", story: form.story || "",
       cover_image: form.cover_image, images: form.images || [],
+      before_images: form.before_images || [], after_images: form.after_images || [],
+      story_blocks: form.story_blocks || [],
       featured: !!form.featured, is_sample: !!form.is_sample,
     };
     try {
@@ -217,6 +262,103 @@ export default function AdminProjects() {
             <Field label="Story / Description" span>
               <textarea className="admin-input" rows={4} data-testid="project-story" value={form.story} onChange={(e)=>setForm({...form,story:e.target.value})}/>
             </Field>
+            {/* ── Magazine Story Builder ── */}
+            <div className="md:col-span-2 border-t border-[var(--line)] pt-6" data-testid="story-builder">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div>
+                  <div className="text-[11px] tracking-[0.25em] uppercase text-[var(--muted)]">Magazine Story</div>
+                  <p className="text-[12px] text-[var(--muted)] mt-1">Blocks publish top-to-bottom. An image floats beside the paragraphs that follow it — exactly like the published page.</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => addBlock("paragraph")} className="admin-btn ghost" data-testid="story-add-paragraph">+ Paragraph</button>
+                  <button type="button" onClick={() => addBlock("image")} className="admin-btn ghost" data-testid="story-add-image">+ Image</button>
+                  <button type="button" onClick={() => addBlock("pullquote")} className="admin-btn ghost" data-testid="story-add-pullquote">+ Pull Quote</button>
+                  <button type="button" onClick={() => addBlock("feature")} className="admin-btn ghost" data-testid="story-add-feature">+ Full-width Image</button>
+                  <button type="button" onClick={() => addBlock("pair")} className="admin-btn ghost" data-testid="story-add-pair">+ Image Pair</button>
+                </div>
+              </div>
+
+              {(form.story_blocks || []).length === 0 && (
+                <p className="text-[12px] text-[var(--muted)] py-4" data-testid="story-empty">No story blocks yet — the published page will use the built-in layout. Add blocks to take over the article.</p>
+              )}
+
+              <div className="space-y-4 mt-4">
+                {(form.story_blocks || []).map((blk, i) => (
+                  <div key={i} className="border border-[var(--line)] p-4" data-testid={`story-block-${i}`}>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <span className="text-[10px] tracking-[0.25em] uppercase text-[var(--gold)]">
+                        {String(i + 1).padStart(2, "0")} · {blk.type === "pullquote" ? "Pull Quote" : blk.type === "feature" ? "Full-width Image" : blk.type === "pair" ? "Image Pair" : blk.type}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <button type="button" onClick={() => moveBlock(i, -1)} className="admin-btn ghost !px-2" title="Move up" data-testid={`story-up-${i}`}>↑</button>
+                        <button type="button" onClick={() => moveBlock(i, 1)} className="admin-btn ghost !px-2" title="Move down" data-testid={`story-down-${i}`}>↓</button>
+                        <button type="button" onClick={() => removeBlock(i)} className="admin-btn danger !px-2" title="Remove block" data-testid={`story-del-${i}`}>✕</button>
+                      </span>
+                    </div>
+
+                    {blk.type === "paragraph" && (
+                      <>
+                        <textarea className="admin-input" rows={4} value={blk.text || ""} onChange={(e) => updateBlock(i, { text: e.target.value })} placeholder="Write this part of the story…" data-testid={`story-text-${i}`} />
+                        <label className="mt-2 flex items-center gap-2 text-[12px] text-[var(--muted)]">
+                          <input type="checkbox" checked={!!blk.drop_cap} onChange={(e) => updateBlock(i, { drop_cap: e.target.checked })} data-testid={`story-dropcap-${i}`} />
+                          Large drop-cap first letter
+                        </label>
+                      </>
+                    )}
+
+                    {blk.type === "pullquote" && (
+                      <textarea className="admin-input" rows={2} value={blk.text || ""} onChange={(e) => updateBlock(i, { text: e.target.value })} placeholder="A short, quotable line…" data-testid={`story-text-${i}`} />
+                    )}
+
+                    {(blk.type === "image" || blk.type === "feature") && (
+                      <div className="grid grid-cols-1 md:grid-cols-[140px_1fr] gap-3 items-start">
+                        <button type="button" onClick={() => openLibraryForBlock(i, 1)} className="aspect-[4/3] bg-[var(--bg-2)] border border-dashed border-[var(--line-strong)] overflow-hidden flex items-center justify-center text-[10px] uppercase tracking-widest text-[var(--muted)]" data-testid={`story-image-${i}`}>
+                          {blk.image ? <img src={blk.image} alt="" className="w-full h-full object-cover" /> : "Choose image"}
+                        </button>
+                        <div className="space-y-2">
+                          <input className="admin-input" value={blk.image || ""} onChange={(e) => updateBlock(i, { image: e.target.value })} placeholder="Image URL…" data-testid={`story-image-url-${i}`} />
+                          <input className="admin-input" value={blk.caption || ""} onChange={(e) => updateBlock(i, { caption: e.target.value })} placeholder="Caption (e.g. the survey)…" data-testid={`story-caption-${i}`} />
+                          {blk.type === "image" && (
+                            <div className="flex flex-wrap gap-2">
+                              <select className="admin-input !w-auto" value={blk.side || "right"} onChange={(e) => updateBlock(i, { side: e.target.value })} data-testid={`story-side-${i}`}>
+                                <option value="left">Floats left</option>
+                                <option value="right">Floats right</option>
+                              </select>
+                              <select className="admin-input !w-auto" value={blk.kind || "AFTER"} onChange={(e) => updateBlock(i, { kind: e.target.value })} data-testid={`story-kind-${i}`}>
+                                <option value="AFTER">After (full colour)</option>
+                                <option value="BEFORE">Before (desaturated)</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {blk.type === "pair" && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          {[1, 2].map((slot) => (
+                            <div key={slot} className="space-y-2">
+                              <button type="button" onClick={() => openLibraryForBlock(i, slot)} className="w-full aspect-[4/3] bg-[var(--bg-2)] border border-dashed border-[var(--line-strong)] overflow-hidden flex items-center justify-center text-[10px] uppercase tracking-widest text-[var(--muted)]" data-testid={`story-image-${i}-${slot}`}>
+                                {(slot === 1 ? blk.image : blk.image2)
+                                  ? <img src={slot === 1 ? blk.image : blk.image2} alt="" className="w-full h-full object-cover" />
+                                  : `Image ${slot}`}
+                              </button>
+                              <input className="admin-input" value={(slot === 1 ? blk.caption : blk.caption2) || ""} onChange={(e) => updateBlock(i, slot === 1 ? { caption: e.target.value } : { caption2: e.target.value })} placeholder={`Caption ${slot}…`} data-testid={`story-caption-${i}-${slot}`} />
+                            </div>
+                          ))}
+                        </div>
+                        <select className="admin-input !w-auto" value={blk.kind || "AFTER"} onChange={(e) => updateBlock(i, { kind: e.target.value })} data-testid={`story-kind-${i}`}>
+                          <option value="AFTER">After (full colour)</option>
+                          <option value="BEFORE">Before (desaturated)</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <label className="flex items-center gap-3 text-[13px]">
               <input type="checkbox" checked={!!form.featured} onChange={(e)=>setForm({...form,featured:e.target.checked})}/>
               Featured on Home
@@ -265,7 +407,8 @@ export default function AdminProjects() {
           <div className="relative admin-card w-full max-w-5xl max-h-[85vh] flex flex-col p-6 md:p-8">
             <div className="flex items-center justify-between gap-4 mb-5">
               <h3 className="font-serif text-[22px]">
-                {libraryFor === "cover" ? "Choose cover image"
+                {libraryFor && typeof libraryFor === "object" ? "Choose image for the story"
+                  : libraryFor === "cover" ? "Choose cover image"
                   : libraryFor === "before" ? "Add a before photograph"
                   : libraryFor === "after" ? "Add an after photograph"
                   : "Add image to project"}

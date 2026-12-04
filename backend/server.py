@@ -112,6 +112,10 @@ class ProjectIn(BaseModel):
     images: List[str] = Field(default_factory=list)
     before_images: List[str] = Field(default_factory=list)  # transformation "before" set
     after_images: List[str] = Field(default_factory=list)   # transformation "after" set
+    # Magazine-feature story: ordered blocks edited in admin.
+    # Block shapes: {type:"paragraph", text, drop_cap?} | {type:"image", image, side, caption, kind}
+    # | {type:"pullquote", text} | {type:"feature", image, caption} | {type:"pair", image, image2, caption, caption2, kind}
+    story_blocks: List[dict] = Field(default_factory=list)
     featured: bool = False
     is_sample: bool = False
 

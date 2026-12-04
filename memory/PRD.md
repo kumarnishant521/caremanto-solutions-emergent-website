@@ -440,3 +440,13 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - ⚠️ STORAGE LOSS EVENT: pod restart overnight → yesterday's 5 after uploads (facade 8f92a53c, doors 59777da6, wide b689bbd9, bar ef847a11, detail d864f4ab) now 404 upstream AND nothing was cached for them (webps served raw pre-webp-transcode; /tmp wiped; artifact links expired). USER MUST RE-SEND the 5 afters. On re-send restore order: [facade, doors, wide, bar, seating, counter, wash, detail].
 - DURABILITY FIX: uploads now mirror originals to /app/backend/uploads_originals/ (persists); /api/files falls back to the mirror on upstream failure (verified: X-Caremanto-Source: local-mirror, 200 AVIF). media_transcoder: image/webp added to transcodable mimes. prewarm now scans before_images/after_images too.
 - Baked in Bombay (39697e51) currently: 5 before + 3 after (seating, counter, wash), story lede set, stock gallery image removed. 8/8 article images load, 0 broken (verified).
+
+## Iteration 41 — Magazine Story Builder (CMS for project articles) (2026-12)
+- User: "make provisions to edit contents [texts and images] of the project sections in admin… write around pictures as in the current layout."
+- Backend: ProjectIn/Project gained `story_blocks: List[dict]` (block types: paragraph {text, drop_cap}, image {image, side, caption, kind BEFORE/AFTER}, pullquote {text}, feature {image, caption}, pair {image, image2, caption, caption2, kind}).
+- ProjectDetailPage.jsx: renders story_blocks when present (floats, pull quote, full-bleed lg:-mx-[18%], pairs, sign-off auto-appended); falls back to the built-in compiled article otherwise. Section condition includes story_blocks.
+- AdminProjects.jsx: "Magazine Story" builder in the project editor (data-testid="story-builder"): add paragraph/image/pullquote/full-width/pair, per-block edit (textarea, library image picker via openLibraryForBlock, side+kind selects, captions), move up/down, delete. Save payload now ALSO sends before_images/after_images/story_blocks (previously dropped on save — silent data-loss bug fixed).
+- Baked in Bombay seeded with 17 blocks replicating the existing article pixel-for-pixel (8 paras, 5 before figs, 2 after figs, pull quote, feature). Verified: public page identical (8/8 imgs), admin builder renders 17 blocks, round-trip save persisted + reverted test edit.
+- prewarm_media_cache.py now also scans story_blocks JSON for /api/files/ URLs.
+- Also (agentic edit): Manifesto USP overline "Our Promise — The Caremanto USP" → "Our Promise — USP".
+- NOTED: user set Baked in Bombay cover to the café façade photo themselves via the cover picker.
