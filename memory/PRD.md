@@ -459,3 +459,12 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Eight brand logos (Kohler, Jaquar, Roff, Pidilite, Johnson, Kajaria, Asian Paints, GM Modular) fetched from official sources (Wikimedia Commons / brand websites), converted to transparent PNGs, uploaded via `/api/admin/upload` into the site's own media pipeline, and served via `/api/files/caremanto/uploads/...?w=400`.
 - Rendered as a hairline-bordered 2×4 grid (2 columns on mobile, 4 on desktop) in the site's cream/ink palette; logos are grayscale at 60% opacity and return to full colour on hover. No other home-page element touched.
 - Verified at 1366/768/375 px: all 8 logos load (naturalWidth > 0), section order is Brand Associations → Testimonials.
+
+---
+
+## 2026-12-04 (update) — Brand Carousel replaces static grid
+
+- `frontend/src/components/BrandAssociations.jsx` is now an auto-sliding brand carousel (component name kept for stability): one logo at a time in a rounded dark-navy `#050b2e` card, heading "Trusted by Leading Brands", slides every 2.5s (500ms transition), pauses on hover/touch, no arrows/dots, `object-contain` keeps original aspect ratios.
+- Placement moved on HomePage: now renders after `Testimonials` and the closing quote strip, directly above the Footer. All 8 real brand logos (uploaded to the site's own media pipeline) are kept.
+- Manifesto: the "USP" label was removed from the overline — now reads "Our Promise".
+- Verified at 1366 & 375 px: carousel auto-advances, logos legible on dark card, section order correct (Testimonials → quote → carousel → footer).

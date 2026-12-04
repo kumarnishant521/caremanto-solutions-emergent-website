@@ -29,7 +29,6 @@ export default function HomePage() {
       <HomeGallery />
       <Manifesto />
       <FeaturedWorks />
-      <BrandAssociations />
       <Testimonials />
 
       {/* Closing quote strip */}
@@ -51,6 +50,8 @@ export default function HomePage() {
           </Rise>
         </div>
       </section>
+
+      <BrandAssociations />
     </main>
   );
 }
