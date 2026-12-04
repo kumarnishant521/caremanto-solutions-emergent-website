@@ -468,3 +468,11 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Placement moved on HomePage: now renders after `Testimonials` and the closing quote strip, directly above the Footer. All 8 real brand logos (uploaded to the site's own media pipeline) are kept.
 - Manifesto: the "USP" label was removed from the overline — now reads "Our Promise".
 - Verified at 1366 & 375 px: carousel auto-advances, logos legible on dark card, section order correct (Testimonials → quote → carousel → footer).
+
+---
+
+## 2026-12-04 (update 2) — Brand carousel: logo swaps + 5 new brands (13 total)
+
+- Replaced 5 logos in the "Trusted by Leading Brands" carousel with user-provided images: Kohler (white wordmark on black, trimmed), Jaquar, Roff (red Roff with tile-croc mascot), Johnson (Johnson Tiles), Kajaria.
+- Added 5 new brands from user uploads: NITCO (white on black), AGL (Asian Granito, red block), Specta (Quartz Surfaces, gold/dark), Legrand, Polycab — all cropped to the logo and uploaded via the media pipeline.
+- Carousel now cycles 13 brands every 2.5s on the dark-navy card above the footer; all images verified loading (naturalWidth > 0) on desktop.

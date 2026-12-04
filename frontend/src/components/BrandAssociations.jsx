@@ -2,14 +2,19 @@ import React, { useEffect, useState } from "react";
 
 // Emergent: Keep the existing local image imports/URLs from the current static grid
 const brands = [
-{ name: "Kohler", logo: "/api/files/caremanto/uploads/c411d03d32654ce3b49715a3f4756ce2.png?w=400" },
-{ name: "Jaquar", logo: "/api/files/caremanto/uploads/eb7297d88d3449bd8b6741406255f23b.png?w=400" },
-{ name: "Roff", logo: "/api/files/caremanto/uploads/a4989ee4dce34fee81e719573ae35119.png?w=400" },
+{ name: "Kohler", logo: "/api/files/caremanto/uploads/b57f289164d1445a991163c5a2fc4e4d.png?w=400" },
+{ name: "Jaquar", logo: "/api/files/caremanto/uploads/33bab392b1ca4b6c9f926b38136db540.png?w=400" },
+{ name: "Roff", logo: "/api/files/caremanto/uploads/9fd9d3d6cec848fba9be820dbba6a2f7.jpg?w=400" },
 { name: "Pidilite", logo: "/api/files/caremanto/uploads/5f2acdaa7cb744d7a6f57012fc854fba.png?w=400" },
-{ name: "Johnson", logo: "/api/files/caremanto/uploads/5cac21745ffb40efbccd41bf72d7d463.png?w=400" },
-{ name: "Kajaria", logo: "/api/files/caremanto/uploads/3fa7ce83ff894215b2b8b52282eb7f3e.png?w=400" },
+{ name: "Johnson", logo: "/api/files/caremanto/uploads/735071a43c1b4f9f9bd5a3a3c444a365.png?w=400" },
+{ name: "Kajaria", logo: "/api/files/caremanto/uploads/9fa45688739c488c95d4419bedaab2ca.png?w=400" },
 { name: "Asian Paints", logo: "/api/files/caremanto/uploads/9c9d5be0924a41af981059af1a25dff4.png?w=400" },
 { name: "GM", logo: "/api/files/caremanto/uploads/4ff0d48d265e4ecbb622806715a2329d.png?w=400" },
+{ name: "NITCO", logo: "/api/files/caremanto/uploads/31e03a45ad10488e8f706a86508213ee.png?w=400" },
+{ name: "AGL", logo: "/api/files/caremanto/uploads/26a0e6a4d39a416e893c329e69345074.png?w=400" },
+{ name: "Specta", logo: "/api/files/caremanto/uploads/047ec0cfe3424c059dc63940fcb6d51c.png?w=400" },
+{ name: "Legrand", logo: "/api/files/caremanto/uploads/3920346429b84dfebcfe75cbc7beaa8e.png?w=400" },
+{ name: "Polycab", logo: "/api/files/caremanto/uploads/893cb4211c2447b791a4e44ef173f5b5.png?w=400" },
 ];
 
 export default function BrandCarousel() {
