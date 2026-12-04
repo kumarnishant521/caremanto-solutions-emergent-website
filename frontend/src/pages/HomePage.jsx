@@ -4,6 +4,7 @@ import Divisions from "../components/Divisions";
 import Manifesto from "../components/Manifesto";
 import HomeGallery from "../components/HomeGallery";
 import FeaturedWorks from "../components/FeaturedWorks";
+import BrandAssociations from "../components/BrandAssociations";
 import Testimonials from "../components/Testimonials";
 import ConsultButton from "../components/ConsultButton";
 import { Rise } from "../components/Rise";
@@ -28,6 +29,7 @@ export default function HomePage() {
       <HomeGallery />
       <Manifesto />
       <FeaturedWorks />
+      <BrandAssociations />
       <Testimonials />
 
       {/* Closing quote strip */}

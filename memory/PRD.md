@@ -450,3 +450,12 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - prewarm_media_cache.py now also scans story_blocks JSON for /api/files/ URLs.
 - Also (agentic edit): Manifesto USP overline "Our Promise — The Caremanto USP" → "Our Promise — USP".
 - NOTED: user set Baked in Bombay cover to the café façade photo themselves via the cover picker.
+
+---
+
+## 2026-12-04 — Brand Associations strip (home page)
+
+- Added `frontend/src/components/BrandAssociations.jsx`: an editorial "In Association With" section placed on the home page directly before `Testimonials`.
+- Eight brand logos (Kohler, Jaquar, Roff, Pidilite, Johnson, Kajaria, Asian Paints, GM Modular) fetched from official sources (Wikimedia Commons / brand websites), converted to transparent PNGs, uploaded via `/api/admin/upload` into the site's own media pipeline, and served via `/api/files/caremanto/uploads/...?w=400`.
+- Rendered as a hairline-bordered 2×4 grid (2 columns on mobile, 4 on desktop) in the site's cream/ink palette; logos are grayscale at 60% opacity and return to full colour on hover. No other home-page element touched.
+- Verified at 1366/768/375 px: all 8 logos load (naturalWidth > 0), section order is Brand Associations → Testimonials.
