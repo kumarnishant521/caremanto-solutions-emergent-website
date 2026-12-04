@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 // Emergent: Keep the existing local image imports/URLs from the current static grid
 const brands = [
 { name: "Kohler", logo: "/api/files/caremanto/uploads/b57f289164d1445a991163c5a2fc4e4d.png?w=400" },
-{ name: "Jaquar", logo: "/api/files/caremanto/uploads/33bab392b1ca4b6c9f926b38136db540.png?w=400" },
-{ name: "Roff", logo: "/api/files/caremanto/uploads/9fd9d3d6cec848fba9be820dbba6a2f7.jpg?w=400" },
+{ name: "Jaquar", logo: "/api/files/caremanto/uploads/5ec3910de5684a7685dc2f26922fe20e.png?w=400" },
+{ name: "Roff", logo: "/api/files/caremanto/uploads/d307a6254b1644fd81a70ad0323f934f.png?w=400" },
 { name: "Pidilite", logo: "/api/files/caremanto/uploads/5f2acdaa7cb744d7a6f57012fc854fba.png?w=400" },
 { name: "Johnson", logo: "/api/files/caremanto/uploads/735071a43c1b4f9f9bd5a3a3c444a365.png?w=400" },
 { name: "Kajaria", logo: "/api/files/caremanto/uploads/9fa45688739c488c95d4419bedaab2ca.png?w=400" },

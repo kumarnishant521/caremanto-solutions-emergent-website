@@ -483,3 +483,9 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 
 - Added 5 more user-supplied brand logos to the "Trusted by Leading Brands" carousel: Häfele, Astral (Adhesives, on its blue block), Elica, Faber, Crompton — all cropped to the mark and served via the media pipeline.
 - Carousel now cycles 18 brands every 2.5s above the footer; all images verified loading on desktop.
+
+---
+
+## 2026-12-04 (update 4) — Jaquar & Roff logos swapped
+
+- Replaced the Jaquar and Roff logos in the "Trusted by Leading Brands" carousel with the user's own images: Jaquar (teal wordmark + BATHROOM, white bg) and Roff (red wordmark + full croc mascot + "TILE & STONE FIXING SOLUTIONS"). Both cropped to the mark and served via the media pipeline; verified loading in the carousel.
