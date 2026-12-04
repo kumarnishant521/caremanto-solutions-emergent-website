@@ -8,6 +8,8 @@ import os
 import re
 import uuid
 import asyncio
+import shutil
+import mimetypes
 import logging
 import bcrypt
 import jwt
@@ -1125,6 +1127,11 @@ async def preview_alt_text(body: AltPreviewIn, _admin=Depends(get_current_admin)
 
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
+# Durable mirror of every uploaded original. Object-storage sessions can
+# silently drop objects (observed in prod); /app persists across restarts,
+# so /api/files can always fall back to this copy.
+ORIGINALS_DIR = ROOT_DIR / "uploads_originals"
+ORIGINALS_DIR.mkdir(exist_ok=True)
 ALLOWED_MIME = {
     # images
     "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "image/avif", "image/heic", "image/heif",
@@ -1218,8 +1225,13 @@ async def upload_image(
             backend = "local"
             tmp_kept = str(local_path)
         else:
-            # Object storage succeeded — schedule any post-processing BEFORE
-            # deleting the temp file. If nothing wants it we clean up here.
+            # Object storage succeeded — mirror the original onto durable
+            # local disk FIRST (object-store sessions can drop objects),
+            # then schedule any post-processing and clean up the temp file.
+            try:
+                shutil.copyfile(tmp.name, ORIGINALS_DIR / fname)
+            except Exception as e:
+                logger.warning(f"originals mirror failed for {fname}: {e}")
             tmp_kept = None
             is_video = (file.content_type or "").startswith("video/")
             if is_video and background is not None and ffmpeg_available():
@@ -1355,6 +1367,29 @@ async def get_file(path: str, request: Request):
         # retries" vs "…503…") — vital for telling dead objects apart from
         # transient upstream chokes.
         logger.warning(f"Object fetch failed for {path}: {e!r}")
+        # Durable fallback — every upload is mirrored to ORIGINALS_DIR, so an
+        # object the store has dropped is still servable from local disk.
+        local = ORIGINALS_DIR / path.split("/")[-1]
+        local_mime = mimetypes.guess_type(local.name)[0] or ""
+        if local.exists() and is_transcodable_image(local_mime):
+            raw = await asyncio.to_thread(local.read_bytes)
+            result = await asyncio.to_thread(
+                maybe_transcoded_bytes, path, raw, local_mime, accept, width
+            )
+            if result:
+                data, mime, fmt = result
+                return Response(
+                    content=data,
+                    media_type=mime,
+                    headers={
+                        "Cache-Control": long_cache,
+                        "Vary": "Accept",
+                        "X-Caremanto-Transcoded": fmt,
+                        "X-Caremanto-Source": "local-mirror",
+                    },
+                )
+            return Response(content=raw, media_type=local_mime or "application/octet-stream",
+                            headers={"X-Caremanto-Source": "local-mirror"})
         raise HTTPException(404, "File not found")
 
     # --- 1) transcodable image branch -------------------------------------

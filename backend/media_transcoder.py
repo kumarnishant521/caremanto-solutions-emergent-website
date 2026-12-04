@@ -92,7 +92,7 @@ def resolve_width(w) -> Optional[int]:
 # --- format negotiation --------------------------------------------------
 
 _IMAGE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/avif"}
-_TRANSCODABLE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/heic", "image/heif"}
+_TRANSCODABLE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic", "image/heif"}
 
 
 def negotiate_image_format(accept: str) -> Optional[str]:

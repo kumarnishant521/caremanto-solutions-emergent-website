@@ -47,8 +47,9 @@ async def collect_paths(db) -> list:
         p = _extract(d.get("image") or "")
         if p:
             paths.add(p)
-    async for d in db.projects.find({}, {"cover_image": 1, "images": 1}):
-        for u in [d.get("cover_image") or "", *(d.get("images") or [])]:
+    async for d in db.projects.find({}, {"cover_image": 1, "images": 1, "before_images": 1, "after_images": 1}):
+        for u in [d.get("cover_image") or "", *(d.get("images") or []),
+                  *(d.get("before_images") or []), *(d.get("after_images") or [])]:
             p = _extract(u)
             if p:
                 paths.add(p)
