@@ -11,6 +11,7 @@ import AdminPortfolio from "../components/admin/AdminPortfolio";
 import AdminHomeSequence from "../components/admin/AdminHomeSequence";
 import AdminGridAssistant from "../components/admin/AdminGridAssistant";
 import AdminSEOManager from "../components/admin/AdminSEOManager";
+import AdminChangePassword from "../components/admin/AdminChangePassword";
 
 /**
  * Streamlined 4-tab admin navigation (iteration 24).
@@ -55,8 +56,9 @@ const PRIMARY_TABS = [
     label: "Text Customization",
     subs:  [
       // AdminSEOManager already renders its own sub-tabs (SEO / Footer /
-      // Nav / Home Copy) so we mount it as the only sub here.
+      // Nav / Home Copy); Account holds the change-password panel.
       { key: "cms", label: "Content", render: () => <AdminSEOManager /> },
+      { key: "account", label: "Account", render: () => <AdminChangePassword /> },
     ],
   },
 ];

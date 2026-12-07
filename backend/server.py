@@ -267,6 +267,20 @@ async def passless_login(response: Response):
                         samesite="lax", max_age=8 * 3600, path="/")
     return {"id": user["id"], "email": user["email"], "username": user.get("username"), "name": user.get("name"), "role": user.get("role"), "token": token}
 
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str
+
+@api.post("/auth/change-password")
+async def change_password(body: ChangePasswordIn, admin=Depends(get_current_admin)):
+    user = await db.users.find_one({"id": admin["id"]})
+    if not user or not verify_password(body.current_password, user["password_hash"]):
+        raise HTTPException(400, "Current password is incorrect")
+    if len(body.new_password) < 6:
+        raise HTTPException(400, "New password must be at least 6 characters")
+    await db.users.update_one({"id": admin["id"]}, {"$set": {"password_hash": hash_password(body.new_password)}})
+    return {"ok": True}
+
 @api.post("/auth/logout")
 async def logout(response: Response, _admin=Depends(get_current_admin)):
     response.delete_cookie("access_token", path="/")

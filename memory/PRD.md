@@ -517,3 +517,11 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Backend `/auth/login` accepts either an email or a plain username in the `email` field (`LoginIn.email` changed from `EmailStr` to `str`; lookup falls back to a `username` match).
 - Seeded a new admin account: ID `nish_caremanto`, password `Caremanto26` (role admin, name "Nish"). The dashboard greeting now shows the friendly name ("Signed in as Nish") instead of a raw email.
 - Verified: sign-in with the new ID+password lands on the admin dashboard; a wrong password returns "Invalid credentials". The legacy `admin@caremanto.com` / `Caremanto@2026` still works as a fallback.
+
+---
+
+## 2026-12-04 (update 9) — Change password in-app
+
+- Added `POST /api/auth/change-password`: verifies the current password (bcrypt), enforces a 6-char minimum on the new one, re-hashes and stores it. Session token stays valid after the change.
+- New `AdminChangePassword` panel (current / new / confirm) mounted under Admin → Text Customization → "Account" sub-tab; shows a success toast and inline errors (wrong current, mismatch).
+- Verified end-to-end: API round-trip (change → login with new → old rejected → wrong-current rejected) and UI (form change to TempPass99 + toast, then reverted). Password back to `Caremanto26`.
