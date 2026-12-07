@@ -141,7 +141,7 @@ class Lead(LeadIn):
     created_at: str
 
 class LoginIn(BaseModel):
-    email: EmailStr
+    email: str
     password: str
 
 class GalleryPhotoIn(BaseModel):
@@ -241,14 +241,18 @@ def lead_email_html(lead: dict) -> str:
 # ------------------------------------------------------------------ routes: auth
 @api.post("/auth/login")
 async def login(body: LoginIn, response: Response):
-    email = body.email.lower().strip()
-    user = await db.users.find_one({"email": email})
+    ident = body.email.lower().strip()
+    # The "email" field accepts either an email address or a plain admin ID
+    # (e.g. "nish_caremanto"); we look up whichever the studio used.
+    user = await db.users.find_one({"email": ident}) or \
+           await db.users.find_one({"username": ident})
     if not user or not verify_password(body.password, user["password_hash"]):
         raise HTTPException(401, "Invalid credentials")
+    email = user["email"]
     token = create_access_token(user["id"], email)
     response.set_cookie("access_token", token, httponly=True, secure=False,
                         samesite="lax", max_age=8 * 3600, path="/")
-    return {"id": user["id"], "email": email, "name": user.get("name"), "role": user.get("role"), "token": token}
+    return {"id": user["id"], "email": email, "username": user.get("username"), "name": user.get("name"), "role": user.get("role"), "token": token}
 
 @api.post("/auth/passless-login")
 async def passless_login(response: Response):
@@ -261,7 +265,7 @@ async def passless_login(response: Response):
     token = create_access_token(user["id"], user["email"])
     response.set_cookie("access_token", token, httponly=True, secure=False,
                         samesite="lax", max_age=8 * 3600, path="/")
-    return {"id": user["id"], "email": user["email"], "name": user.get("name"), "role": user.get("role"), "token": token}
+    return {"id": user["id"], "email": user["email"], "username": user.get("username"), "name": user.get("name"), "role": user.get("role"), "token": token}
 
 @api.post("/auth/logout")
 async def logout(response: Response, _admin=Depends(get_current_admin)):

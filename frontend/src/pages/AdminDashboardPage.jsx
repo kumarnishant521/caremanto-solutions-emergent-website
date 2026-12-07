@@ -89,7 +89,7 @@ export default function AdminDashboardPage() {
         <div>
           <div className="overline text-[var(--gold-hi)] mb-3">Caremanto · Studio Console</div>
           <h1 className="font-serif text-[44px] md:text-[56px] leading-none">Welcome back.</h1>
-          <div className="text-[13px] text-[#F5EEE0]/60 mt-2">Signed in as {user.email}</div>
+          <div className="text-[13px] text-[#F5EEE0]/60 mt-2">Signed in as {user.name || user.username || user.email}</div>
         </div>
         <div className="flex items-center gap-3">
           <button

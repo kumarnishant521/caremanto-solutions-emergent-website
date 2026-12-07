@@ -508,3 +508,12 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 ## 2026-12-04 (update 7) — Carousel card switched to soft black
 
 - Changed the "Trusted by Leading Brands" carousel card background from cream to soft black `#141414`, heading to warm off-white `#f2ede4` (kept the italic serif). All 23 logos read clearly against the black; carousel still slides every 2.5s and pauses on hover/touch. Verified at desktop & mobile.
+
+---
+
+## 2026-12-04 (update 8) — Admin login with ID + password
+
+- The admin sign-in page (`/admin/login`) now asks for an ID + password (the old auto / password-free entry was replaced).
+- Backend `/auth/login` accepts either an email or a plain username in the `email` field (`LoginIn.email` changed from `EmailStr` to `str`; lookup falls back to a `username` match).
+- Seeded a new admin account: ID `nish_caremanto`, password `Caremanto26` (role admin, name "Nish"). The dashboard greeting now shows the friendly name ("Signed in as Nish") instead of a raw email.
+- Verified: sign-in with the new ID+password lands on the admin dashboard; a wrong password returns "Invalid credentials". The legacy `admin@caremanto.com` / `Caremanto@2026` still works as a fallback.
