@@ -567,3 +567,7 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
   • FeaturedWorks project cards switched from raw <img> to the resilient <SmartImage> (fade-in on load, graceful placeholder on error, no layout shift).
   • Gallery/Works already used SmartImage; PhotoTile already hides on error.
 - Verified in preview: app serves 200; a Google-Drive hero image returns JPEG (~782KB) with a Safari-like Accept; the /api/files transcoder returns WebP for Safari (no-avif) and AVIF for Chrome. (Production image-serving health [object-store key, cold transcode on the live pod] is separate and needs the deployer/RCA if images still fail on caremanto.com after redeploy.)
+
+### Testing (iteration_32) — mobile broken-image fix VERIFIED
+- testing_agent confirmed: ZERO broken images on mobile home (0/44), mobile gallery (0/6), mobile works (0/6), desktop home (0/60). Hero slideshow renders on both mobile & desktop. Fix works in PREVIEW.
+- Also fixed a React console warning: renamed a lowercase `fetchpriority` → `fetchPriority` in Nav.jsx (logo img). Production fix lands on next Deploy.

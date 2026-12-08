@@ -63,7 +63,7 @@ function BrandMark() {
       alt="Caremanto"
       width="62"
       height="62"
-      fetchpriority="high"
+      fetchPriority="high"
       decoding="async"
       className="nav-logo w-[58px] h-[58px] md:w-[62px] md:h-[62px] object-contain"
     />
