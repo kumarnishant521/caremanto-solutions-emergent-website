@@ -135,13 +135,18 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Insights — greyed out / non-clickable until content is published.
+              Kept as inert spans (not <Link>) so nothing in the section opens. */}
           <div className="md:col-span-2">
-            <div className="overline mb-4">Insights</div>
-            <ul className="space-y-2 text-[14px]">
-              <li><Link to="/insights/articles"  data-testid="footer-insights-articles"  className="hover:text-[var(--gold)] transition-colors">Articles</Link></li>
-              <li><Link to="/insights/blogs"     data-testid="footer-insights-blogs"     className="hover:text-[var(--gold)] transition-colors">Blogs</Link></li>
-              <li><Link to="/insights/news"      data-testid="footer-insights-news"      className="hover:text-[var(--gold)] transition-colors">News</Link></li>
-              <li><Link to="/insights/guidance"  data-testid="footer-insights-guidance"  className="hover:text-[var(--gold)] transition-colors">Guidance</Link></li>
+            <div className="overline mb-4 flex items-center gap-2">
+              Insights
+              <span className="text-[9px] tracking-[0.18em] uppercase text-[var(--ink)]/35 normal-case">Soon</span>
+            </div>
+            <ul className="space-y-2 text-[14px] text-[var(--ink)]/40">
+              <li><span data-testid="footer-insights-articles" className="cursor-default select-none" aria-disabled="true">Articles</span></li>
+              <li><span data-testid="footer-insights-blogs"    className="cursor-default select-none" aria-disabled="true">Blogs</span></li>
+              <li><span data-testid="footer-insights-news"     className="cursor-default select-none" aria-disabled="true">News</span></li>
+              <li><span data-testid="footer-insights-guidance" className="cursor-default select-none" aria-disabled="true">Guidance</span></li>
             </ul>
           </div>
 

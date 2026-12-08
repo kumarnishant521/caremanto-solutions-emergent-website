@@ -24,9 +24,9 @@ import AdminDashboardPage from "@/pages/AdminDashboardPage";
 import VideosPage from "@/pages/VideosPage";
 import {
   FAQPage,
-  InsightsIndexRedirect,
   AboutIndexRedirect,
 } from "@/pages/EditorialPage";
+import { Navigate } from "react-router-dom";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -72,9 +72,10 @@ function SiteRoot() {
                 <Route path="/approach" element={<ApproachPage />} />
                 <Route path="/contact" element={<ContactPage />} />
 
-                {/* Footer IA — Insights, FAQ, About sub-pages (iteration 21) */}
-                <Route path="/insights/:section" element={<InsightsIndexRedirect />} />
-                <Route path="/insights" element={<InsightsIndexRedirect />} />
+                {/* Footer IA — FAQ + About sub-pages. Insights is unpublished
+                    (no content yet) so those routes bounce Home until content is added. */}
+                <Route path="/insights/:section" element={<Navigate to="/" replace />} />
+                <Route path="/insights" element={<Navigate to="/" replace />} />
                 <Route path="/faq" element={<FAQPage />} />
                 <Route path="/about/:section" element={<AboutIndexRedirect />} />
                 <Route path="/about" element={<AboutIndexRedirect />} />

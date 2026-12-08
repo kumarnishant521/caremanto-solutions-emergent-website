@@ -547,3 +547,12 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Root cause: `Nav.jsx` `BrandMark` rendered a placeholder CM-monogram SVG on first paint, then asynchronously probed `/caremanto-logo.(svg|png)` and swapped to the real logo once it loaded — that swap read as an "old logo glitch". (Not a service-worker/cache issue: `index.js` already clears SWs/caches, and the logo is a static file, not settings-driven.)
 - Fix: `BrandMark` now renders the real `/caremanto-logo.png` directly from the first frame (no probe, no placeholder, no swap). Removed the now-unused `CMLogo` import and the `.nav-over-hero .cm-logo-color` CSS rule; added `<link rel="preload" as="image">` for the logo so it's available at first paint. The existing hero `invert(1)` filter on the brand img is unchanged.
 - Verified: brand img resolves to `/caremanto-logo.png` (512px, complete) on first load and after reload; page renders with no console errors. (Takes effect on caremanto.com after the next Deploy; if the old logo still flashes on a repeat visit, a one-time hard-refresh clears the browser's cached old file.)
+
+---
+
+## 2026-12-08 (update 11) — Editorial pages standalone + Insights greyed out
+
+- EditorialPage: removed the lateral "In this section" aside (and the now-unused SIBLING_LINKS), so each editorial page (About sub-pages, FAQ) stands on its own and is reached only from the Footer. Body is now single-column.
+- Footer "Insights" section greyed out / made non-clickable: its items (Articles, Blogs, News, Guidance) are inert spans (no <Link>), dimmed, with a small "Soon" tag — nothing in the section opens until content is published.
+- Insights routes unpublished: `/insights` and `/insights/:section` in App.js now `<Navigate to="/" replace />`, so any Insights URL bounces Home. (The Insights* preset exports remain in EditorialPage.jsx for easy re-enable later.)
+- Verified: /about/team renders with no aside; /insights/articles redirects to /; footer Insights items are spans (not links). Compiles with no errors. (Takes effect on caremanto.com after the next Deploy.)

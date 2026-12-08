@@ -101,26 +101,9 @@ const PRESETS = {
   },
 };
 
-const SIBLING_LINKS = {
-  insights: [
-    { to: "/insights/articles", label: "Articles"  },
-    { to: "/insights/blogs",    label: "Blog"      },
-    { to: "/insights/news",     label: "News"      },
-    { to: "/insights/guidance", label: "Guidance"  },
-  ],
-  about: [
-    { to: "/about/team",           label: "Team"           },
-    { to: "/about/accreditation",  label: "Accreditation"  },
-    { to: "/about/recognitions",   label: "Recognitions"   },
-    { to: "/about/awards",         label: "Awards"         },
-    { to: "/about/locations",      label: "Locations"      },
-  ],
-};
-
 export function EditorialPage({ presetKey }) {
   const p = PRESETS[presetKey] || PRESETS["faq"];
   const { open: openConsult } = useConsultation();
-  const siblings = p.siblings ? SIBLING_LINKS[p.siblings] : null;
 
   return (
     <main data-testid={`editorial-page-${presetKey}`} className="bg-[var(--bg-0)] min-h-screen">
@@ -156,9 +139,11 @@ export function EditorialPage({ presetKey }) {
         <div className="hairline mb-16" />
       </div>
 
-      {/* Body — placeholder editorial note + CTA + sibling lateral nav. */}
-      <section className="pb-32 px-6 md:px-14 max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-12">
-        <div className="md:col-span-7">
+      {/* Body — placeholder editorial note + CTA. (Sibling "In this section"
+          lateral nav removed: each page now stands on its own and is reached
+          from the Footer only.) */}
+      <section className="pb-32 px-6 md:px-14 max-w-[1240px] mx-auto">
+        <div className="max-w-[720px]">
           <div className="overline mb-4">Note</div>
           <p className="text-[14px] md:text-[15px] leading-[1.85] text-[var(--ink)]/70 max-w-prose">
             {p.hint}
@@ -181,30 +166,6 @@ export function EditorialPage({ presetKey }) {
             </Link>
           </div>
         </div>
-
-        {siblings && (
-          <aside className="md:col-span-5">
-            <div className="overline mb-4">In this section</div>
-            <ul className="space-y-3">
-              {siblings.map((s) => (
-                <li key={s.to}>
-                  <Link
-                    to={s.to}
-                    data-testid={`editorial-sibling-${s.to.replace(/\W+/g, "-")}`}
-                    className={`group flex items-center justify-between gap-6 py-3 border-b border-[var(--line)] hover:border-[var(--gold)]/60 transition-colors ${
-                      s.to === p.canonical ? "text-[var(--gold)]" : "text-[var(--ink)]/85"
-                    }`}
-                  >
-                    <span className="font-serif text-[19px]">{s.label}</span>
-                    <span className="overline text-[10px] opacity-40 group-hover:opacity-100 group-hover:text-[var(--gold)] transition-all">
-                      {s.to === p.canonical ? "Current" : "Open ↗"}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
       </section>
     </main>
   );
@@ -225,15 +186,7 @@ export function AboutRecognitionsPage()  { return <EditorialPage presetKey="abou
 export function AboutAwardsPage()        { return <EditorialPage presetKey="about-awards"         />; }
 export function AboutLocationsPage()     { return <EditorialPage presetKey="about-locations"      />; }
 
-/* Fallback if someone hits /insights or /about with no sub-slug — router
-   uses `useParams()` to detect and defers to a sensible default. */
-export function InsightsIndexRedirect() {
-  const { section } = useParams();
-  const key = `insights-${section}`;
-  return PRESETS[key]
-    ? <EditorialPage presetKey={key} />
-    : <EditorialPage presetKey="insights-articles" />;
-}
+/* Fallback if someone hits /about with no sub-slug. */
 export function AboutIndexRedirect() {
   const { section } = useParams();
   const key = `about-${section}`;
