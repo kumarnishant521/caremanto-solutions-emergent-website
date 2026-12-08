@@ -101,7 +101,7 @@ export default function GalleryPage() {
       <Head
         title={seo.title}
         description={seo.description}
-        canonical={`https://caremanto.in/gallery${category !== RESIDENTIAL ? `?cat=${encodeURIComponent(category)}` : ""}${openedFolder ? `${category !== RESIDENTIAL ? "&" : "?"}folder=${encodeURIComponent(openedFolder)}` : ""}`}
+        canonical={`https://www.caremanto.com/gallery${category !== RESIDENTIAL ? `?cat=${encodeURIComponent(category)}` : ""}${openedFolder ? `${category !== RESIDENTIAL ? "&" : "?"}folder=${encodeURIComponent(openedFolder)}` : ""}`}
         keywords={seo.keywords}
         image={seo.image}
       />

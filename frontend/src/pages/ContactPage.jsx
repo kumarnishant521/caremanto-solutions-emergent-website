@@ -53,7 +53,7 @@ export default function ContactPage() {
       <Head
         title="Contact & Consultation · Caremanto Solutions · Interior Designer Mumbai"
         description="Request a consultation with Caremanto Solutions — Mumbai luxury interior design, renovation and restoration studio. Direct phone, email and WhatsApp."
-        canonical="https://caremanto.in/contact"
+        canonical="https://www.caremanto.com/contact"
         keywords="interior design consultation Mumbai, hire interior designer India, renovation quote, restoration inquiry, Caremanto contact"
       />
       <div className="max-w-[1200px] mx-auto px-6 md:px-14">

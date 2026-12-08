@@ -525,3 +525,17 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Added `POST /api/auth/change-password`: verifies the current password (bcrypt), enforces a 6-char minimum on the new one, re-hashes and stores it. Session token stays valid after the change.
 - New `AdminChangePassword` panel (current / new / confirm) mounted under Admin → Text Customization → "Account" sub-tab; shows a success toast and inline errors (wrong current, mismatch).
 - Verified end-to-end: API round-trip (change → login with new → old rejected → wrong-current rejected) and UI (form change to TempPass99 + toast, then reverted). Password back to `Caremanto26`.
+
+---
+
+## 2026-12-08 — SEO repointed to www.caremanto.com (new custom domain)
+
+- Re-pointed every absolute-URL SEO surface from the old domain `caremanto.in` to the new production domain `www.caremanto.com`: static `<head>` canonical, `og:url`, `og:image`, `twitter:image`, and all JSON-LD (`url`, `image`, `@id`, `logo`) in `frontend/public/index.html`; per-route canonicals via the `<Head>` component (Home, Works, Gallery, Studio, Approach, Contact, Editorial, Portfolio); `Sitemap:` in `frontend/public/robots.txt`; every `<loc>` in `frontend/public/sitemap.xml`; and the backend `PUBLIC_SITE_URL` fallback used by `/api/sitemap.xml` + `/api/robots.txt`.
+- Contact email unified to `care@caremanto.com` (backend seed, `src/lib/studio.js`, AdminSEOManager placeholder, JSON-LD).
+- robots.txt now carries an explicit search+AI crawler group (Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot/Claude-SearchBot, PerplexityBot, Google-Extended, Applebot(+Extended), meta-externalagent, facebookexternalhit, Twitterbot, Amazonbot, CCBot) each with `Allow: /` + `Disallow: /api/`.
+- Added `frontend/public/llms.txt` (site summary + key pages for AI answer engines).
+- Added favicon set (`favicon.ico`, `favicon-16/32.png`, `apple-touch-icon.png`) from the Caremanto logo.
+- Improved `<noscript>` to a real content fallback (brand heading + description + NAP) instead of "enable JavaScript".
+- `og:image`/`twitter:image` replaced from a Google Drive link to a self-hosted 1200×630 crop served via the site's own media pipeline (`/api/files/...a028cbb15b52483aa49c13b3a2327505.jpg`); dimensions corrected to 1200×630.
+- Removed old-domain dependency: the four StudioPage team photos were downloaded from caremanto.in and re-hosted via the media pipeline; a hardcoded preview host in StudioPage and two preview fallbacks in Divisions.jsx were converted to relative `/api/...` paths so they work on the live domain.
+- Verified in preview: static head carries the new canonical/OG/Twitter; `/robots.txt`, `/sitemap.xml`, `/llms.txt` serve real content (not the SPA shell); app renders with no console errors. (Per SEO skill: takes effect on the live domain only after the next Deploy; then enable the "Search Engine Crawling & Optimisation" toggle and verify on www.caremanto.com.)

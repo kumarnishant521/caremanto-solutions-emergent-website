@@ -19,7 +19,7 @@ export default function HomePage() {
       <Head
         title={seo.title}
         description={seo.description}
-        canonical="https://caremanto.in/"
+        canonical="https://www.caremanto.com/"
         keywords={seo.keywords}
         image={seo.image}
       />

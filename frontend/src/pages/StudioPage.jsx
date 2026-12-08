@@ -12,25 +12,25 @@ const TEAM = [
   {
     name: "Sanjay Kumar",
     role: "Founder · CEO",
-    photo: "https://caremanto.in/wp-content/uploads/2023/08/TeamSanjayKumar2.png",
+    photo: "/api/files/caremanto/uploads/1dbb773b4d394639a885935f55d09faa.png",
     bio: "A management graduate from IMS Indore with three decades of experience across consumer, automotive and electronics. Before Caremanto, Sanjay was Senior Vice President at TATA Sky. He founded Caremanto in 2018 to bring sustainable, considered renovation and restoration to a discerning clientele.",
   },
   {
     name: "Rajat Sinha",
     role: "Director",
-    photo: "https://caremanto.in/wp-content/uploads/2023/08/TeamRajatSinha.jpg",
+    photo: "/api/files/caremanto/uploads/16ffb08226fa4f4db49b2cd31a3bc8ac.jpg",
     bio: "An alumnus of IIT Chennai and XLRI Jamshedpur, Rajat leads business strategy and service benchmarking. He has built and scaled businesses across software, consumer and telecom, in India and abroad.",
   },
   {
     name: "Ravi Agrawal",
     role: "Director",
-    photo: "https://caremanto.in/wp-content/uploads/2023/08/TeamRaviAgarwal.jpg",
+    photo: "/api/files/caremanto/uploads/45c0339527f54bb4a1c9ca09abfeb9e9.jpg",
     bio: "A civil engineer specialising in structural work on residential and high-rise buildings. Ravi and his team have delivered 700+ renovations across India, from corporate offices to government establishments and railway stations.",
   },
   {
     name: "Nishant Singh",
     role: "Head · Marketing",
-    photo: "https://caremanto.in/wp-content/uploads/2023/08/TeamNishantSingh-1.jpg",
+    photo: "/api/files/caremanto/uploads/df57496889cb44c2b8d0da32b3998631.jpg",
     bio: "An alumnus of Welingker Institute of Management and H R College, Mumbai. Nishant leads digital strategy and marketing at Caremanto.",
   },
 ];
@@ -60,7 +60,7 @@ export default function StudioPage() {
       <Head
         title="About the Studio · Caremanto Solutions · Luxury Interior Design Mumbai"
         description="Founded 2018 in Mumbai, Caremanto Solutions is a luxury interior design, renovation and restoration studio. Meet the team, philosophy, and craft standard behind our editorial work."
-        canonical="https://caremanto.in/studio"
+        canonical="https://www.caremanto.com/studio"
         keywords="interior design studio Mumbai, luxury interior designer India, Caremanto Solutions team, boutique architecture firm, restoration studio Mumbai"
       />
       <div className="max-w-[1440px] mx-auto px-6 md:px-14">
@@ -82,7 +82,7 @@ export default function StudioPage() {
           <Rise delay={120} className="md:col-span-5">
             <div className="aspect-[4/5] overflow-hidden">
               <img
-                src="https://design-restore-pro.preview.emergentagent.com/api/files/caremanto/uploads/a01551772f1544b8b69b04acfa54d5d9.jpeg?w=800"
+                src="/api/files/caremanto/uploads/a01551772f1544b8b69b04acfa54d5d9.jpeg?w=800"
                 alt="A Caremanto dining nook with a marble feature wall — original project from the Caremanto portfolio"
                 className="w-full h-full object-cover"
                 loading="lazy"

@@ -1,0 +1,17 @@
+# Caremanto Solutions
+
+> Caremanto Solutions is a luxury interior design, turnkey renovation and heritage restoration studio based in Mumbai, serving residential, commercial and hospitality clients across India. The site is an editorial portfolio of the studio's work and approach.
+
+## Key pages
+
+- **Home** (https://www.caremanto.com/) — the studio's manifesto, selected works, brand associations and client testimonials.
+- **Works** (https://www.caremanto.com/works) — featured portfolio projects.
+- **Gallery** (https://www.caremanto.com/gallery) — the full project gallery, organised by Residential (hall & dining, bedrooms, bathrooms, kitchens, balcony / dry area / temple) and Commercial (office spaces, retail design, hospitality), plus Restoration.
+- **Studio** (https://www.caremanto.com/studio) — about the company and its leadership.
+- **Approach** (https://www.caremanto.com/approach) — how the studio works.
+- **Contact** (https://www.caremanto.com/contact) — enquiries and consultations.
+- **Films** (https://www.caremanto.com/films) — video walkthroughs of projects.
+
+## About the studio
+
+Caremanto Solutions is a Mumbai-based luxury interior design, renovation and heritage restoration studio working across India — residential architecture, turnkey commercial fit-outs, retail spatial design, boutique hospitality interiors, and kitchen & bathroom renovation.

@@ -65,7 +65,7 @@ export default function PortfolioPage() {
       <Head
         title={portfolioSEO.title}
         description={portfolioSEO.description}
-        canonical="https://caremanto.in/portfolio"
+        canonical="https://www.caremanto.com/portfolio"
         keywords={portfolioSEO.keywords}
         image={portfolioSEO.image}
       />

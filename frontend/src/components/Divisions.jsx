@@ -38,14 +38,14 @@ export default function Divisions() {
       body:     (c.d1_body  || "").toUpperCase(),
       cta:      (c.d1_cta   || "INTERIOR PORTFOLIO").toUpperCase(),
       to:       "/works?category=interiors",
-      image:    covers.interiors_cover  || "https://design-restore-pro.preview.emergentagent.com/api/uploads/4bd2911f6f554d43b094fdd918334f0f.jpeg",
+      image:    covers.interiors_cover  || "/api/files/caremanto/uploads/4bd2911f6f554d43b094fdd918334f0f.jpeg",
     },
     {
       title:    (c.d2_title || "RENOVATIONS / RESTORATIONS").toUpperCase(),
       body:     (c.d2_body  || "").toUpperCase(),
       cta:      (c.d2_cta   || "RESTORATION PORTFOLIO").toUpperCase(),
       to:       "/works?category=restoration",
-      image:    covers.restoration_cover || "https://design-restore-pro.preview.emergentagent.com/api/files/caremanto/uploads/8e82ea6b7a534ab99f45d55118a94dc4.jpg",
+      image:    covers.restoration_cover || "/api/files/caremanto/uploads/8e82ea6b7a534ab99f45d55118a94dc4.jpg",
     },
   ];
 

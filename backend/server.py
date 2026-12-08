@@ -727,7 +727,7 @@ DEFAULT_SEO_SECTIONS = {
 DEFAULT_FOOTER_SETTINGS = {
     "tagline_1": "Let's compose",
     "tagline_2": "something enduring.",
-    "email": "care@caremanto.in",
+    "email": "care@caremanto.com",
     "phone": "+91 95959 44417",
     "phone_dial": "+919595944417",
     "whatsapp_number": "919595944417",
@@ -1687,7 +1687,7 @@ async def sitemap_xml():
     moment the next crawl happens.
     """
     from datetime import date
-    site = os.environ.get("PUBLIC_SITE_URL", "https://caremanto.in").rstrip("/")
+    site = os.environ.get("PUBLIC_SITE_URL", "https://www.caremanto.com").rstrip("/")
     today = date.today().isoformat()
 
     static_paths = [
@@ -1723,7 +1723,7 @@ async def sitemap_xml():
 
 @api.get("/robots.txt")
 async def robots_txt():
-    site = os.environ.get("PUBLIC_SITE_URL", "https://caremanto.in").rstrip("/")
+    site = os.environ.get("PUBLIC_SITE_URL", "https://www.caremanto.com").rstrip("/")
     body = (
         "User-agent: *\n"
         "Allow: /\n"

@@ -50,7 +50,7 @@ const NAV_LABEL_FIELDS = [
 const FOOTER_FIELDS = [
   { key: "tagline_1",        label: "Tagline · Line 1",        placeholder: "Let's compose" },
   { key: "tagline_2",        label: "Tagline · Line 2 (italic)",placeholder: "something enduring." },
-  { key: "email",            label: "Contact Email",           placeholder: "care@caremanto.in" },
+  { key: "email",            label: "Contact Email",           placeholder: "care@caremanto.com" },
   { key: "phone",            label: "Phone (Display)",         placeholder: "+91 95959 44417" },
   { key: "phone_dial",       label: "Phone (tel: link)",       placeholder: "+919595944417" },
   { key: "whatsapp_number",  label: "WhatsApp Number (no +)",  placeholder: "919595944417" },

@@ -127,7 +127,7 @@ export function EditorialPage({ presetKey }) {
       <Head
         title={`${p.title} · CAREMANTO SOLUTIONS`}
         description={p.lede}
-        canonical={`https://caremanto.in${p.canonical}`}
+        canonical={`https://www.caremanto.com${p.canonical}`}
       />
 
       {/* Hero band — same visual grammar as StudioPage / ApproachPage */}

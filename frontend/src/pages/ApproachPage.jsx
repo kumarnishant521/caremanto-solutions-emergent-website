@@ -16,7 +16,7 @@ export default function ApproachPage() {
       <Head
         title="Our Design Approach & Process · Caremanto Solutions Mumbai"
         description="The Caremanto Solutions design process — how a luxury interior, renovation or restoration commission moves from first conversation to on-site delivery."
-        canonical="https://caremanto.in/approach"
+        canonical="https://www.caremanto.com/approach"
         keywords="interior design process, luxury renovation methodology, restoration workflow, turnkey fit-out approach, Caremanto Solutions design brief"
       />
       <div className="max-w-[1440px] mx-auto px-6 md:px-14">
