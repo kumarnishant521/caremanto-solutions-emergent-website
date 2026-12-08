@@ -72,11 +72,14 @@ export default function Hero() {
 
   const IMAGES = useMemo(() => {
     // Admin-picked hero images REPLACE defaults (per user requirement).
-    if (heroConfig.images.length > 0) {
-      return heroConfig.images.map((src) => ({ src, kind: "custom" }));
-    }
-    const extras = heroConfig.hero_extra.map((src) => ({ src, kind: "residential" }));
-    return [...FALLBACK_HERO_IMAGES, ...extras];
+    const raw = heroConfig.images.length > 0
+      ? heroConfig.images.map((src) => ({ src, kind: "custom" }))
+      : [...FALLBACK_HERO_IMAGES, ...heroConfig.hero_extra.map((src) => ({ src, kind: "residential" }))];
+    // On mobile we must not fan out dozens of heavy 1800px fetches (they
+    // abort on slow networks → broken-image "?" tiles). Cap the rotation to
+    // the first few slides; on larger screens use the full set.
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    return isMobile ? raw.slice(0, 3) : raw;
   }, [heroConfig.images, heroConfig.hero_extra]);
 
   const slideCycleMs = useMemo(() => {
@@ -116,6 +119,12 @@ export default function Hero() {
     [IMAGES]
   );
 
+  // A slide whose image fails (mobile network choke, slow Drive fetch) is
+  // hidden rather than showing a broken-image icon.
+  const [failedSrcs, setFailedSrcs] = useState(() => new Set());
+  const markFailed = (src) =>
+    setFailedSrcs((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+
   return (
     <section
       ref={ref}
@@ -132,12 +141,16 @@ export default function Hero() {
             data-active={idx === active ? "true" : "false"}
             style={{
               transitionDuration: `${CROSSFADE_MS}ms`,
+              visibility: failedSrcs.has(s.src) ? "hidden" : "visible",
             }}
           >
             <img
               src={s.src}
               alt=""
               loading={idx < 2 ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              onError={() => markFailed(s.src)}
               className="hero-slide__img"
               style={{
                 transformOrigin: s.origin,

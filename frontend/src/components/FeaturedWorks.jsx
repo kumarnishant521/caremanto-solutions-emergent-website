@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { Rise } from "./Rise";
+import SmartImage from "./SmartImage";
 
 export default function FeaturedWorks() {
   const [projects, setProjects] = useState([]);
@@ -68,11 +69,13 @@ export function ProjectCard({ project, large = false }) {
       className="proj-card block group"
     >
       <div className={large ? "aspect-[4/5] md:aspect-[5/6]" : "aspect-[4/5]"}>
-        <img
+        <SmartImage
           src={project.cover_image}
           alt={project.title}
-          className="w-full h-full object-cover"
-          loading="lazy"
+          width={900}
+          aspect={large ? "4/5" : "4/5"}
+          className="absolute inset-0 w-full h-full"
+          fallbackText={project.title}
         />
       </div>
       <div className="absolute inset-x-0 bottom-0 z-10 p-5 md:p-7 flex items-end justify-between gap-4">

@@ -12,6 +12,12 @@
  */
 const g = (id, w = 1800) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
 
+// A phone screen is ≤ ~430 CSS px wide, so serving 1800-2560px originals to
+// it is pure wasted bandwidth (and the cause of the broken "?" tiles on
+// mobile — the multi-MB fetches get aborted on cellular). Serve the hero
+// from a 1200px variant so it loads fast and reliably everywhere.
+const gHero = (id) => g(id, 1200);
+
 /* --- 23 IDs from the new hero-slideshow Drive folder ---------------------- */
 const HERO20 = [
   "1Xl_R8nCAVYZdU1VgEMg0p88zP_F1MQuL","1zPq-EotAlqSrWD990fjVuqj1ySZysKQD",
@@ -30,7 +36,7 @@ const HERO20 = [
 
 const HERO_ENTRIES = HERO20.map((id, i) => ({
   id: `cm-hero-${String(i + 1).padStart(2, "0")}`,
-  src: g(id, 1800),
+  src: gHero(id),
   kind: i % 3 === 0 ? "commercial" : "residential",
   discipline: "interiors",
   practice: "Residential",

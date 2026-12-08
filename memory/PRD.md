@@ -556,3 +556,14 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - Footer "Insights" section greyed out / made non-clickable: its items (Articles, Blogs, News, Guidance) are inert spans (no <Link>), dimmed, with a small "Soon" tag — nothing in the section opens until content is published.
 - Insights routes unpublished: `/insights` and `/insights/:section` in App.js now `<Navigate to="/" replace />`, so any Insights URL bounces Home. (The Insights* preset exports remain in EditorialPage.jsx for easy re-enable later.)
 - Verified: /about/team renders with no aside; /insights/articles redirects to /; footer Insights items are spans (not links). Compiles with no errors. (Takes effect on caremanto.com after the next Deploy.)
+
+---
+
+## 2026-12-08 (update 12) — Mobile broken-image resilience (hero + cards)
+
+- Root cause of "images broken on phone/tablet but fine on desktop": on mobile networks the Hero slideshow fans out many heavy 1800px Google-Drive fetches that abort/timeout → broken-image "?" tiles; some grid cards used a raw <img> with no error fallback so failures showed the browser icon. (Note: the report is on PRODUCTION caremanto.com — these code fixes land there on the next Deploy; the shared code is verified working in preview.)
+- Fixes (code, preview):
+  • Hero: on viewports < 768px the rotation is capped to the first 3 slides (fewer heavy parallel fetches); each slide tracks its own failure via onError and is hidden instead of showing a broken icon; first slide uses fetchPriority="high".
+  • FeaturedWorks project cards switched from raw <img> to the resilient <SmartImage> (fade-in on load, graceful placeholder on error, no layout shift).
+  • Gallery/Works already used SmartImage; PhotoTile already hides on error.
+- Verified in preview: app serves 200; a Google-Drive hero image returns JPEG (~782KB) with a Safari-like Accept; the /api/files transcoder returns WebP for Safari (no-avif) and AVIF for Chrome. (Production image-serving health [object-store key, cold transcode on the live pod] is separate and needs the deployer/RCA if images still fail on caremanto.com after redeploy.)
