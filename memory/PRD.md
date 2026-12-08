@@ -539,3 +539,11 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 - `og:image`/`twitter:image` replaced from a Google Drive link to a self-hosted 1200×630 crop served via the site's own media pipeline (`/api/files/...a028cbb15b52483aa49c13b3a2327505.jpg`); dimensions corrected to 1200×630.
 - Removed old-domain dependency: the four StudioPage team photos were downloaded from caremanto.in and re-hosted via the media pipeline; a hardcoded preview host in StudioPage and two preview fallbacks in Divisions.jsx were converted to relative `/api/...` paths so they work on the live domain.
 - Verified in preview: static head carries the new canonical/OG/Twitter; `/robots.txt`, `/sitemap.xml`, `/llms.txt` serve real content (not the SPA shell); app renders with no console errors. (Per SEO skill: takes effect on the live domain only after the next Deploy; then enable the "Search Engine Crawling & Optimisation" toggle and verify on www.caremanto.com.)
+
+---
+
+## 2026-12-08 (update 10) — Fix "old logo flashes for a split second" on load/refresh
+
+- Root cause: `Nav.jsx` `BrandMark` rendered a placeholder CM-monogram SVG on first paint, then asynchronously probed `/caremanto-logo.(svg|png)` and swapped to the real logo once it loaded — that swap read as an "old logo glitch". (Not a service-worker/cache issue: `index.js` already clears SWs/caches, and the logo is a static file, not settings-driven.)
+- Fix: `BrandMark` now renders the real `/caremanto-logo.png` directly from the first frame (no probe, no placeholder, no swap). Removed the now-unused `CMLogo` import and the `.nav-over-hero .cm-logo-color` CSS rule; added `<link rel="preload" as="image">` for the logo so it's available at first paint. The existing hero `invert(1)` filter on the brand img is unchanged.
+- Verified: brand img resolves to `/caremanto-logo.png` (512px, complete) on first load and after reload; page renders with no console errors. (Takes effect on caremanto.com after the next Deploy; if the old logo still flashes on a repeat visit, a one-time hard-refresh clears the browser's cached old file.)

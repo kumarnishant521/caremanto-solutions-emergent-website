@@ -5,7 +5,6 @@ import { Home as HomeIcon } from "lucide-react";
 import { NAV_CATEGORIES } from "../lib/api";
 import { useConsultation } from "../lib/useConsultation";
 import { useSiteSettings } from "../lib/useSiteSettings";
-import CMLogo from "./CMLogo";
 
 /**
  * Header + primary navigation
@@ -54,36 +53,21 @@ const INTERIOR_ROUTE = {
 const isRestorationPortfolioService = (label) =>
   /^\s*restoration\s*(?:&|and)\s*renovations?\s*$/i.test(label || "");
 
-// Brand mark — if user has dropped /public/caremanto-logo.(svg|png) it'll
-// be used; else falls back to CMLogo placeholder.
+// Brand mark — renders the real logo from the very first frame (no async
+// probe / placeholder swap), so the logo never flashes an old version on
+// load or refresh.
 function BrandMark() {
-  const [logo, setLogo] = useState(null); // "svg" | "png" | null
-  useEffect(() => {
-    let cancelled = false;
-    const tryLoad = (ext) =>
-      new Promise((res) => {
-        const img = new Image();
-        img.onload = () => res(ext);
-        img.onerror = () => res(null);
-        img.src = `/caremanto-logo.${ext}`;
-      });
-    (async () => {
-      const found = (await tryLoad("svg")) || (await tryLoad("png"));
-      if (!cancelled) setLogo(found);
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  if (logo) {
-    return (
-      <img
-        src={`/caremanto-logo.${logo}`}
-        alt="Caremanto"
-        className="w-[58px] h-[58px] md:w-[62px] md:h-[62px] object-contain"
-      />
-    );
-  }
-  return <CMLogo size={44} className="cm-logo-color text-[var(--ink)]" />;
+  return (
+    <img
+      src="/caremanto-logo.png"
+      alt="Caremanto"
+      width="62"
+      height="62"
+      fetchpriority="high"
+      decoding="async"
+      className="nav-logo w-[58px] h-[58px] md:w-[62px] md:h-[62px] object-contain"
+    />
+  );
 }
 
 const RESTORATION_SHORT = "Services";
