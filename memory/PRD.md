@@ -571,3 +571,16 @@ Deferred nits: lightbox counter shows page count (05/15) not folder count (05/10
 ### Testing (iteration_32) — mobile broken-image fix VERIFIED
 - testing_agent confirmed: ZERO broken images on mobile home (0/44), mobile gallery (0/6), mobile works (0/6), desktop home (0/60). Hero slideshow renders on both mobile & desktop. Fix works in PREVIEW.
 - Also fixed a React console warning: renamed a lowercase `fetchpriority` → `fetchPriority` in Nav.jsx (logo img). Production fix lands on next Deploy.
+
+---
+
+## 2026-12-10 — Mobile UX optimisation pass
+
+- Goal: a large share of visitors are on mobile. Reviewed the app at 390×844 (phone) and 820×1180 (tablet) and applied targeted mobile ergonomics (no layout redesign — the site was already responsive).
+- Fixes:
+  • **iOS input zoom**: form controls forced to ≥16px on touch devices (`@media (pointer: coarse)`), so Safari no longer auto-zooms into fields and leaves the page zoomed.
+  • **Tap flash removed**: `-webkit-tap-highlight-color: transparent` globally.
+  • **Horizontal overflow lock**: `overflow-x: hidden` now on both `html` and `body` (some mobile browsers overflow at the <html> level).
+  • **Momentum scrolling**: `-webkit-overflow-scrolling: touch` on scroll regions.
+  • **Mobile nav drawer**: made scrollable (`max-h-[calc(100svh-72px)] overflow-y-auto scroll-touch`) and compacted, so every menu item is reachable on short phone screens; drawer link labels bumped to 13px and sub-item tap targets to py-2.5/text-13px for easier tapping.
+- Verified: at 390×844 the hero, mobile menu (top + scrolled to bottom), mid-page gallery and project cards all render cleanly with no horizontal scroll; menu scrolls to reveal all items; tablet hero fine. Compiles with no errors. (Takes effect on caremanto.com after the next Deploy.)

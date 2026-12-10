@@ -310,7 +310,8 @@ export default function Nav() {
             transition={{ duration: 0.4, ease: [0.2, 0.7, 0.15, 1] }}
             className="xl:hidden overflow-hidden border-t border-[var(--line)] bg-[var(--bg-0)]/97 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
           >
-            <div className="px-6 py-8 space-y-6">
+            {/* Scrollable so the whole menu is reachable on short phone screens */}
+            <div className="px-6 py-6 space-y-5 max-h-[calc(100svh-72px)] overflow-y-auto scroll-touch">
               <Link to="/" data-testid="mobile-home" className="nav-label block text-[13px]">HOME</Link>
               <button
                 type="button"
@@ -335,8 +336,8 @@ export default function Nav() {
                       key={it}
                       data-testid={`mobile-item-interiors-${i}`}
                       onClick={() => goInteriorItem(it)}
-                      className="text-left uppercase text-[var(--ink)]/85 hover:text-[var(--gold)] transition py-1
-                                 text-[12px] tracking-[0.18em]"
+                      className="text-left uppercase text-[var(--ink)]/85 hover:text-[var(--gold)] transition py-2.5
+                                 text-[13px] tracking-[0.18em]"
                       style={{ fontFamily: "'Manrope', 'Outfit', sans-serif", fontWeight: 400 }}
                     >
                       {it.toUpperCase()}
@@ -359,8 +360,8 @@ export default function Nav() {
                       key={it}
                       data-testid={`mobile-item-restoration-${i}`}
                       onClick={() => goServiceItem(it)}
-                      className="text-left uppercase text-[var(--ink)]/85 hover:text-[var(--gold)] transition py-1
-                                 text-[12px] tracking-[0.18em]"
+                      className="text-left uppercase text-[var(--ink)]/85 hover:text-[var(--gold)] transition py-2.5
+                                 text-[13px] tracking-[0.18em]"
                       style={{ fontFamily: "'Manrope', 'Outfit', sans-serif", fontWeight: 400 }}
                     >
                       {it.toUpperCase()}

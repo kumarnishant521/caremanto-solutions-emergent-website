@@ -58,6 +58,19 @@
 
 html, body, #root { background: var(--bg-0); color: var(--ink); }
 
+/* Never allow horizontal scroll/overflow on any device (belt-and-braces on
+   top of `overflow-x: hidden` on body — some mobile browsers overflow at
+   the <html> level when a child is 100vw). */
+html { overflow-x: hidden; }
+
+/* Mobile ergonomics -------------------------------------------------------
+   1. Remove the grey flash iOS shows when you tap a link/button.
+   2. Form controls must be ≥16px or iOS Safari auto-zooms into the field,
+      which then leaves the page zoomed-in. We force a 16px floor on touch.
+   3. Momentum scrolling for any in-page scroll regions.
+-------------------------------------------------------------------------- */
+* { -webkit-tap-highlight-color: transparent; }
+
 body {
     margin: 0;
     font-family: 'Outfit', sans-serif;
@@ -68,6 +81,16 @@ body {
     color: var(--ink);
     overflow-x: hidden;
 }
+
+/* Prevent iOS zoom-on-focus for inputs/selects/textareas on touch devices */
+@media (pointer: coarse) {
+    input, select, textarea { font-size: 16px !important; }
+}
+
+/* Momentum scrolling on any scrollable container */
+.scroll-touch, .overflow-y-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+
 
 ::selection { background: var(--gold); color: #fff; }
 
@@ -122,6 +145,11 @@ a, button, [role="button"] { cursor: pointer; }
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--ink);
+}
+/* Mobile drawer: slightly larger labels + comfortable vertical spacing so
+   the links are easy to read and tap on a phone. */
+@media (max-width: 1279px) {
+    .nav-label { font-size: 13px; letter-spacing: 0.2em; }
 }
 
 .overline {
